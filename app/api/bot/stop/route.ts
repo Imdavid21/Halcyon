@@ -1,10 +1,14 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { getBotManager } from "@/lib/arbitrage/bot-manager"
 
 export async function POST() {
   const supabase = await createClient()
 
   try {
+    const botManager = getBotManager()
+    await botManager.stop()
+
     // Update bot config to stopped state
     const { error } = await supabase
       .from("bot_config")

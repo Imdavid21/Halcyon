@@ -20,9 +20,9 @@ interface BotControlsProps {
 }
 
 export function BotControls({ isRunning, config, onStart, onStop, onUpdateConfig }: BotControlsProps) {
-  const [minProfit, setMinProfit] = useState(config.min_profit_threshold)
-  const [maxPosition, setMaxPosition] = useState(config.max_position_size)
-  const [cooldown, setCooldown] = useState(config.cooldown_seconds)
+  const [minProfit, setMinProfit] = useState(config.min_profit_threshold || 0.01)
+  const [maxPosition, setMaxPosition] = useState(config.max_position_size || 10)
+  const [cooldown, setCooldown] = useState(config.cooldown_seconds || 5)
 
   const handleSaveConfig = () => {
     onUpdateConfig({
@@ -77,7 +77,10 @@ export function BotControls({ isRunning, config, onStart, onStop, onUpdateConfig
               type="number"
               step="0.001"
               value={minProfit}
-              onChange={(e) => setMinProfit(Number.parseFloat(e.target.value))}
+              onChange={(e) => {
+                const val = Number.parseFloat(e.target.value)
+                setMinProfit(Number.isNaN(val) ? 0 : val)
+              }}
               className="bg-background border-border"
             />
           </div>
@@ -90,7 +93,10 @@ export function BotControls({ isRunning, config, onStart, onStop, onUpdateConfig
               type="number"
               step="1"
               value={maxPosition}
-              onChange={(e) => setMaxPosition(Number.parseFloat(e.target.value))}
+              onChange={(e) => {
+                const val = Number.parseFloat(e.target.value)
+                setMaxPosition(Number.isNaN(val) ? 0 : val)
+              }}
               className="bg-background border-border"
             />
           </div>
@@ -103,7 +109,10 @@ export function BotControls({ isRunning, config, onStart, onStop, onUpdateConfig
               type="number"
               step="1"
               value={cooldown}
-              onChange={(e) => setCooldown(Number.parseInt(e.target.value))}
+              onChange={(e) => {
+                const val = Number.parseInt(e.target.value)
+                setCooldown(Number.isNaN(val) ? 0 : val)
+              }}
               className="bg-background border-border"
             />
           </div>

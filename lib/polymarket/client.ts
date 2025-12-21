@@ -1,4 +1,4 @@
-import type { MarketPrice, OrderRequest, OrderResponse, GammaMarket, OrderBook } from "./types"
+import type { OrderRequest, OrderResponse, GammaMarket, OrderBook } from "./types"
 
 declare var process: {
   env: {
@@ -18,7 +18,7 @@ export class PolymarketClient {
     private apiSecret = process.env.POLY_API_SECRET,
     private apiPassphrase = process.env.POLY_API_PASSPHRASE,
     private polyAddress = process.env.POLY_ADDRESS,
-  ) { }
+  ) {}
 
   // Connect to WebSocket with auto-reconnect and heartbeat
   async connectWebSocket(): Promise<void> {
@@ -104,12 +104,28 @@ export class PolymarketClient {
   // Gamma API: Discover fast-expiring markets
   async fetchActiveMarkets(category = "Crypto"): Promise<GammaMarket[]> {
     try {
+      console.log(`[v0] [Polymarket] Fetching ${category} markets from Gamma API...`)
       const url = `${this.gammaUrl}/markets?active=true&closed=false&enableOrderBook=true&category=${category}&limit=50`
+      console.log(`[v0] [Polymarket] Request URL: ${url}`)
+
       const response = await fetch(url)
+
+      if (!response.ok) {
+        console.error(`[v0] [Polymarket] Gamma API returned status ${response.status}`)
+        return []
+      }
+
       const data = await response.json()
+      console.log(`[v0] [Polymarket] Received ${data.length || 0} markets from Gamma API`)
+
+      // Log first market for debugging
+      if (data && data.length > 0) {
+        console.log(`[v0] [Polymarket] Sample market:`, JSON.stringify(data[0]).slice(0, 200))
+      }
+
       return data || []
     } catch (error) {
-      console.error("[Polymarket] Gamma Fetch Error:", error)
+      console.error("[v0] [Polymarket] Gamma Fetch Error:", error)
       return []
     }
   }
@@ -117,8 +133,19 @@ export class PolymarketClient {
   // CLOB API: Fetch individual book snapshot
   async getOrderBook(assetId: string): Promise<OrderBook | null> {
     try {
+      console.log(`[v0] [Polymarket] Fetching order book for token: ${assetId}`)
       const response = await fetch(`${this.clobUrl}/book?token_id=${assetId}`)
+
+      if (!response.ok) {
+        console.error(`[v0] [Polymarket] Order book API returned status ${response.status}`)
+        return null
+      }
+
       const data = await response.json()
+      console.log(
+        `[v0] [Polymarket] Order book received - Bids: ${data.bids?.length || 0}, Asks: ${data.asks?.length || 0}`,
+      )
+
       return {
         asset_id: assetId,
         bids: (data.bids || []).map((b: any) => ({ price: Number(b.price), size: Number(b.size) })),
@@ -126,7 +153,7 @@ export class PolymarketClient {
         timestamp: Date.now(),
       }
     } catch (error) {
-      console.error("[Polymarket] Book Fetch Error:", error)
+      console.error("[v0] [Polymarket] Book Fetch Error:", error)
       return null
     }
   }
@@ -139,8 +166,8 @@ export class PolymarketClient {
     // and EIP-712 order signing. Using official client is recommended.
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      "POLY_API_KEY": this.apiKey || "",
-      "POLY_PASSPHRASE": this.apiPassphrase || "",
+      POLY_API_KEY: this.apiKey || "",
+      POLY_PASSPHRASE: this.apiPassphrase || "",
     }
 
     try {

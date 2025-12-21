@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
 
-// Demo endpoint to simulate discovering an arbitrage opportunity with robust metrics
+// Demo endpoint to simulate discovering an arbitrage opportunity
 export async function POST() {
   const supabase = await createClient()
 
@@ -16,38 +16,44 @@ export async function POST() {
     if (activeArbs && activeArbs.length > 0) {
       return NextResponse.json({
         success: false,
-        message: "Sequential Mode: Waiting for previous trade to resolve before placing new bet."
+        message: "Sequential Mode: Waiting for previous trade to resolve before placing new bet.",
       })
     }
 
-    // 2. Liquidity-Prioritized Filtering Simulation
-    // In a real scan, we'd look at many markets and pick the one with max liquidity_score
-    const targetQty = 30.0 + Math.random() * 70.0 // Varying sizes
-    const liquidityScore = 500 + Math.random() * 5000 // High liquidity for simulation
-
+    // 2. Generate realistic arbitrage opportunity
     const yesAsk = 0.48 + Math.random() * 0.01
     const noAsk = 0.48 + Math.random() * 0.01
+    const spread = 1.0 - (yesAsk + noAsk)
 
-    // Fee modeling
-    const takerFeeBps = 10
-    const gasBuffer = 0.005
-    const notional = (yesAsk + noAsk) * targetQty
-    const fees = notional * (takerFeeBps / 10000)
-    const totalCost = notional + fees + gasBuffer
-    const profitPotential = targetQty - totalCost
+    // Calculate profit potential (assuming $100 position)
+    const positionSize = 100
+    const totalCost = (yesAsk + noAsk) * positionSize
+    const profitPotential = positionSize - totalCost
 
-    // 3. Create opportunity with robust schema & liquidity score
-    const conditionId = `seq_${Date.now()}`
+    const conditionId = `demo_${Date.now()}`
+
+    const { error: marketError } = await supabase
+      .from("markets")
+      .insert({
+        condition_id: conditionId,
+        question: `Demo Market: Will event ${Date.now()} occur?`,
+        outcome_yes: "Yes",
+        outcome_no: "No",
+        end_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        is_active: true,
+      })
+      .select()
+      .single()
+
+    if (marketError) throw marketError
+
     const { data: opportunity, error } = await supabase
       .from("opportunities")
       .insert({
         condition_id: conditionId,
-        yes_token: `tok_y_${Date.now()}`,
-        no_token: `tok_n_${Date.now()}`,
-        qty: targetQty,
         yes_ask: yesAsk,
         no_ask: noAsk,
-        total_cost: totalCost,
+        spread: spread,
         profit_potential: profitPotential,
         status: "pending",
         discovered_at: new Date().toISOString(),
@@ -57,11 +63,16 @@ export async function POST() {
 
     if (error) throw error
 
-    // Log the discovery with liquidity context
+    // Log the discovery
     await supabase.from("bot_logs").insert({
       level: "info",
-      message: `Scanning complete. Selected most liquid market: ${conditionId} (Liq: ${liquidityScore.toFixed(0)})`,
-      details: { liquidity: liquidityScore },
+      message: `Demo opportunity discovered: ${conditionId}`,
+      details: {
+        yes_ask: yesAsk.toFixed(4),
+        no_ask: noAsk.toFixed(4),
+        spread: spread.toFixed(4),
+        profit_potential: profitPotential.toFixed(2),
+      },
       opportunity_id: opportunity.id,
     })
 
@@ -74,8 +85,40 @@ export async function POST() {
         .update({ status: "executing", executed_at: new Date().toISOString() })
         .eq("id", opportunity.id)
 
-      // Simulate fill...
-      await new Promise(r => setTimeout(r, 1000))
+      // Create demo trade legs
+      await supabase.from("trades").insert([
+        {
+          opportunity_id: opportunity.id,
+          condition_id: conditionId,
+          side: "YES",
+          size: positionSize / yesAsk,
+          price: yesAsk,
+          status: "pending",
+        },
+        {
+          opportunity_id: opportunity.id,
+          condition_id: conditionId,
+          side: "NO",
+          size: positionSize / noAsk,
+          price: noAsk,
+          status: "pending",
+        },
+      ])
+
+      await supabase.from("bot_logs").insert({
+        level: "info",
+        message: `Executing both legs for opportunity ${conditionId}`,
+        opportunity_id: opportunity.id,
+      })
+
+      // Simulate fill delay
+      await new Promise((r) => setTimeout(r, 1000))
+
+      // Mark trades as filled
+      await supabase
+        .from("trades")
+        .update({ status: "filled", filled_at: new Date().toISOString() })
+        .eq("opportunity_id", opportunity.id)
 
       await supabase
         .from("opportunities")
@@ -84,7 +127,7 @@ export async function POST() {
 
       await supabase.from("bot_logs").insert({
         level: "success",
-        message: `Sequential Execution Complete. Capital recycled for next bet.`,
+        message: `Sequential Execution Complete. Profit: $${profitPotential.toFixed(2)}`,
         details: { profit: profitPotential.toFixed(4) },
         opportunity_id: opportunity.id,
       })

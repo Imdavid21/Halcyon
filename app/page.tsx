@@ -22,6 +22,7 @@ export default function DashboardPage() {
   })
 
   const handleOpportunityUpdate = useCallback((payload: any) => {
+    console.log("[v0] Opportunity update received:", payload)
     if (payload.eventType === "INSERT") {
       setOpportunities((prev) => [payload.new, ...prev].slice(0, 20))
       fetchMetrics()
@@ -32,6 +33,7 @@ export default function DashboardPage() {
   }, [])
 
   const handleLogUpdate = useCallback((payload: any) => {
+    console.log("[v0] Log update received:", payload)
     if (payload.eventType === "INSERT") {
       setLogs((prev) => [payload.new, ...prev].slice(0, 50))
     }
@@ -59,6 +61,7 @@ export default function DashboardPage() {
       const response = await fetch("/api/bot/config")
       const data = await response.json()
       if (data.success) {
+        console.log("[v0] Bot config fetched:", data.data)
         setBotConfig(data.data)
       }
     } catch (error) {
@@ -71,6 +74,7 @@ export default function DashboardPage() {
       const response = await fetch("/api/opportunities?limit=20")
       const data = await response.json()
       if (data.success) {
+        console.log("[v0] Opportunities fetched:", data.data.length)
         setOpportunities(data.data)
       }
     } catch (error) {
@@ -83,6 +87,7 @@ export default function DashboardPage() {
       const response = await fetch("/api/logs?limit=50")
       const data = await response.json()
       if (data.success) {
+        console.log("[v0] Logs fetched:", data.data.length)
         setLogs(data.data)
       }
     } catch (error) {
@@ -109,9 +114,11 @@ export default function DashboardPage() {
 
   const handleStartBot = async () => {
     try {
+      console.log("[v0] Starting bot...")
       const response = await fetch("/api/bot/start", { method: "POST" })
       const data = await response.json()
       if (data.success) {
+        console.log("[v0] Bot started successfully")
         fetchBotConfig()
         fetchLogs()
       }
@@ -122,9 +129,11 @@ export default function DashboardPage() {
 
   const handleStopBot = async () => {
     try {
+      console.log("[v0] Stopping bot...")
       const response = await fetch("/api/bot/stop", { method: "POST" })
       const data = await response.json()
       if (data.success) {
+        console.log("[v0] Bot stopped successfully")
         fetchBotConfig()
         fetchLogs()
       }

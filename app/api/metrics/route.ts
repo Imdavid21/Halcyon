@@ -11,7 +11,6 @@ export async function GET() {
       .select("*")
       .order("timestamp", { ascending: false })
       .limit(1)
-      .single()
 
     // Get summary statistics
     const { data: opportunitiesData } = await supabase.from("opportunities").select("status, profit_potential")
@@ -29,7 +28,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       data: {
-        latest: metricsData,
+        latest: metricsData?.[0] || null,
         summary: {
           total_opportunities: totalOpportunities,
           completed_opportunities: completedOpportunities,

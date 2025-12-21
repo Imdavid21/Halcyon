@@ -36,15 +36,18 @@ export interface OrderResponse {
 }
 
 export interface GammaMarket {
-  id: string
-  conditionId: string
+  condition_id: string
   question: string
-  description: string
-  endDate: string
-  active: boolean
-  closed: boolean
-  category: string
-  clobTokenIds: string // JSON string array
-  makerBaseFee: string
-  takerBaseFee: string
+  description?: string
+  end_date_iso?: string
+  active?: boolean
+  closed?: boolean
+  category?: string
+  tokens?: Array<{
+    token_id: string
+    outcome: string
+    price?: number
+  }>
+  maker_base_fee?: number
+  taker_base_fee?: number
 }
