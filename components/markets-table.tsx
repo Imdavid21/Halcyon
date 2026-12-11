@@ -15,7 +15,7 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
   const rows = MARKETS.map((m) => {
     const terms = markets.filter((x) => x.symbol === m.symbol);
     const aprs = terms.map(goodApr).filter((a): a is number => a != null);
-    return { m, terms, lo: aprs.length ? Math.min(...aprs) : null, hi: aprs.length ? Math.max(...aprs) : null, depth: terms.reduce((s, t) => s + t.bidDepthUsdc, 0) };
+    return { m, terms, lo: aprs.length ? Math.min(...aprs) : null, hi: aprs.length ? Math.max(...aprs) : null, depth: terms.reduce((s, t) => Math.max(s, t.bidDepthUsdc), 0) };
   }).sort((a, b) => b.depth - a.depth || b.terms.length - a.terms.length);
 
   return (
