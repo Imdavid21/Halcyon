@@ -92,9 +92,9 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
 
   return (
     <div className="panel" id="trade" data-side={side}>
-      <div className="seg2" role="tablist" aria-label="Action">
+      <div className="seg2" role="group" aria-label="Action">
         {(["lend", "borrow"] as Side[]).map((s) => (
-          <button key={s} role="tab" aria-selected={side === s} onClick={() => { tx.reset(); onSide(s); }}>
+          <button key={s} aria-pressed={side === s} onClick={() => { tx.reset(); onSide(s); }}>
             {side === s && <motion.span layoutId="sidethumb" className="thumb" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
             <span>{s === "borrow" ? "Borrow" : "Lend"}</span>
           </button>

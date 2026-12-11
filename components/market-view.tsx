@@ -16,9 +16,9 @@ import { dateLong, daysLeft, goodApr, pct, usd, usdShort } from "./format";
 
 function Tabs<T extends string>({ id, tabs, value, onChange }: { id: string; tabs: readonly (readonly [T, string])[]; value: T; onChange: (t: T) => void }) {
   return (
-    <div className="tabline" role="tablist">
+    <div className="tabline" role="group">
       {tabs.map(([k, label]) => (
-        <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}>
+        <button key={k} aria-pressed={value === k} onClick={() => onChange(k)}>
           {label}
           {value === k && <motion.i layoutId={`ul-${id}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
         </button>

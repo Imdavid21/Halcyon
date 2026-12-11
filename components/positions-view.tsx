@@ -65,9 +65,9 @@ function View({ address }: { address: Address }) {
         <div className="tile"><span>USDC in wallet</span><b className="num">{usdc ? usd(usdc.value) : "..."}</b><small>on Base</small></div>
       </div>
 
-      <div className="seg2 wide" role="tablist" aria-label="Portfolio sections">
+      <div className="seg2 wide" role="group" aria-label="Portfolio sections">
         {(["loans", "lending", "wallet"] as Tab[]).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
+          <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {tab === t && <motion.span layoutId="porttab" className="thumb" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
             <span>{t === "loans" ? "Loans" : t === "lending" ? "Lending" : "Wallet"}</span>
           </button>
