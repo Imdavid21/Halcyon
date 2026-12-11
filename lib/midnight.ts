@@ -68,6 +68,8 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
     const res = await fetchBooksSafe(MARKETS.map((m) => m.token as Address));
     const out: LiveMarket[] = [];
     const seen = new Set<string>();
+    const USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+    res.data = res.data.filter((b) => b.loanToken.toLowerCase() === USDC && b.collaterals.length === 1);
     const wanted = res.data.filter((b) => b.maturity > now && !seen.has(b.marketId) && seen.add(b.marketId));
     const depth = new Map(await Promise.all(wanted.map(async (b) => [b.marketId, await deepBids(b.marketId, b.bids)] as const)));
     for (const m of MARKETS) {
@@ -104,7 +106,13 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
         });
       }
     }
-    return { markets: out };
+    // Two markets can share a stock and a date (different oracle or limit). Keep the one with more USDC on offer.
+    const bestOf = new Map<string, LiveMarket>();
+    for (const m of out) {
+      const k = `${m.symbol}:${m.maturity}`, cur = bestOf.get(k);
+      if (!cur || m.bidDepthUsdc > cur.bidDepthUsdc) bestOf.set(k, m);
+    }
+    return { markets: out.filter((m) => bestOf.get(`${m.symbol}:${m.maturity}`) === m) };
   } catch (e) {
     return { markets: [], error: describe(e) };
   }
