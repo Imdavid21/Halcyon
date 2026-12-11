@@ -82,3 +82,16 @@ describe("guard", () => {
     expect(settlementDecision({ ...base, now: d("2026-12-14T14:36:00Z"), sequencerUp: false, updates: [] }).action).toBe("wait");
   });
 });
+
+import { lendTick, feeBpsToPriceWad } from "../lib/lend";
+import { TickLib } from "@morpho-org/midnight-sdk";
+describe("lend offer tick", () => {
+  it("is a tick index in range, aligned, and never pays less than asked", () => {
+    for (const fee of [1, 16.5, 56, 250, 1200]) {
+      const t = lendTick(fee);
+      expect(t >= 0n && t <= 6744n).toBe(true);
+      expect(t % 4n).toBe(0n);
+      expect(TickLib.tickToPrice(t) <= feeBpsToPriceWad(fee)).toBe(true);
+    }
+  });
+});

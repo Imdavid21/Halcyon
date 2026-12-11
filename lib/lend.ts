@@ -20,6 +20,13 @@ export function feeBpsToPriceWad(feeBps: number): bigint {
   return BigInt(Math.round(p * 1e18));
 }
 
+/** The tick for a lend offer: the closest allowed price that pays the lender at least the fee they asked for. */
+export function lendTick(feeBps: number, spacing = 4n): bigint {
+  const want = feeBpsToPriceWad(feeBps);
+  const up = TickLib.priceToTick(want, spacing); // lowest aligned tick priced at or above `want`
+  return TickLib.tickToPrice(up) > want && up >= spacing ? up - spacing : up;
+}
+
 /** Publish a lend offer (a bid) for a Midnight market. Returns the transaction hash. */
 export async function postLendOffer(a: LendArgs): Promise<Hex> {
   const say = a.onStep ?? (() => {});
@@ -28,7 +35,8 @@ export async function postLendOffer(a: LendArgs): Promise<Hex> {
 
   say("Reading the market");
   const marketData = await midnight.getMarketData(a.marketId);
-  const tick = TickLib.snapPriceToTick(feeBpsToPriceWad(a.feeBps));
+  const spacing = BigInt((marketData as unknown as { tickSpacing?: bigint | number }).tickSpacing ?? 4);
+  const tick = lendTick(a.feeBps, spacing);
   const ratifier = getChainAddress(base.id, "priceRatifierV1");
 
   const offer = Offer.create({
