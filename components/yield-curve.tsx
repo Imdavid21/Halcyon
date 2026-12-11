@@ -23,7 +23,9 @@ export function YieldCurve({ terms, selected, onPick }: { terms: LiveMarket[]; s
           <text x={L - 8} y={y(t) + 4} textAnchor="end">{t.toFixed(2)}%</text>
         </g>
       ))}
-      <path d={d} className="line" />
+      <defs><linearGradient id="curvefill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#2fd9c8" stopOpacity=".28" /><stop offset="1" stopColor="#2fd9c8" stopOpacity="0" /></linearGradient></defs>
+      <path d={`${d} L${x(pts.length - 1).toFixed(1)},${H - B} L${x(0).toFixed(1)},${H - B} Z`} className="area" />
+      <path d={d} className="line" pathLength={1} />
       {pts.map((p, i) => (
         <g key={p.marketId} className="pt" tabIndex={0} role="button" aria-label={`${termLabel(p)}, ${(p.aprPct as number).toFixed(2)} percent`} aria-pressed={p.marketId === selected}
           onClick={() => onPick(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p); } }}>

@@ -91,7 +91,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
   });
 
   return (
-    <div className="panel" id="trade">
+    <div className="panel" id="trade" data-side={side}>
       <div className="seg2" role="tablist" aria-label="Action">
         {(["lend", "borrow"] as Side[]).map((s) => (
           <button key={s} role="tab" aria-selected={side === s} onClick={() => { tx.reset(); onSide(s); }}>
@@ -189,7 +189,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
         </>
       )}
 
-      <div className={w.configured ? "cta" : "cta still"}>
+      <div className="cta">
         {!w.configured ? (
           <div className="note warn">Sign in is not switched on for this site yet, so you can look up rates but not trade.</div>
         ) : !w.address ? (

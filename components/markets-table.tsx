@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMarkets, termLabel } from "./markets-data";
 import { usePrices } from "./usePrices";
 import { MARKETS } from "../lib/markets";
+import { Mono } from "./fx";
 import { daysLeft, goodApr, pct, usd, usdShort } from "./format";
 
 /** Stocks as rows, each opening to its repay dates. `limit` trims the list for the home page. */
@@ -21,23 +22,21 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
   return (
     <>
       {error && <div className="note warn" style={{ marginBottom: 16 }}>Live offers could not be loaded: {error}</div>}
-      {!compact && (
-        <div className="apphead">
-          <h1>Fixed rate markets</h1>
-          <div className="pills">
-            <span>Markets <b className="num">{loading ? "..." : markets.length}</b></span>
-            <span>Most on offer <b className="num">{loading ? "..." : usdShort(markets.reduce((s, m) => Math.max(s, m.bidDepthUsdc), 0))}</b></span>
-          </div>
+      <div className="apphead">
+        <h2>Markets</h2>
+        <div className="pills">
+          <span>Open dates <b className="num">{loading ? "..." : markets.length}</b></span>
+          <span>Deepest <b className="num">{loading ? "..." : usdShort(markets.reduce((s, m) => Math.max(s, m.bidDepthUsdc), 0))}</b></span>
         </div>
-      )}
-      <div className="mtable" role="table" aria-label="Markets">
-        <div className="mt-h" role="row"><span>Market</span><span>Price</span><span>Borrow at</span><span>On offer</span><span /></div>
+      </div>
+      <div className="mtable">
+        <div className="mt-h" aria-hidden="true"><span>Stock</span><span>Price</span><span>Borrow at</span><span>On offer</span><span /></div>
         {rows.map(({ m, terms, lo, hi, depth }) => {
           const px = prices[m.symbol];
           const isOpen = open === m.symbol;
           return (
             <div key={m.symbol} className="mt-g">
-              <button className="mt-r" role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : m.symbol)}>
+              <button className="mt-r" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : m.symbol)}>
                 <span className="mt-sym"><b>USDC <i>against</i> {m.symbol}</b><small className="chipsline"><em>Base</em>{terms[0] ? <em>{pct(terms[0].lltv * 100, 1)} limit</em> : null}<em>{m.name}</em></small></span>
                 <span data-l="Price" className="num">{px ? usd(px.price) : px === undefined && (loading || m.feed) ? <i className="skel" style={{ width: 56, display: "inline-block" }} /> : "Unreadable"}</span>
                 <span data-l="Borrow at" className="num">{loading ? <i className="skel" style={{ width: 70, display: "inline-block" }} /> : lo != null && hi != null ? (hi - lo < 0.005 ? pct(lo) : `${pct(lo)} to ${pct(hi)}`) : terms.length ? "No offers" : "No market yet"}</span>
@@ -51,11 +50,11 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
                     {terms.map((t) => {
                       const apr = goodApr(t);
                       return (
-                        <Link key={t.marketId} className="mt-t" href={`/markets/${m.symbol}?term=${t.maturity}`}>
+                        <Link key={t.marketId} className="mt-t" aria-label={`${m.symbol}, repay by ${termLabel(t)}`} href={`/markets/${m.symbol}?term=${t.maturity}`}>
                           <span><b>{termLabel(t)}</b><small>{daysLeft(t)} days</small></span>
                           <span className="num">{apr != null ? pct(apr) : "No offers"}</span>
                           <span className="num">{usdShort(t.bidDepthUsdc)}</span>
-                          <span className="go">Open</span>
+                          <i className="go" aria-hidden="true" />
                         </Link>
                       );
                     })}

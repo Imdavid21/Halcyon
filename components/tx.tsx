@@ -26,7 +26,7 @@ export function TxStatus({ state }: { state: TxState }) {
         <motion.div key={state.phase} className={`note ${state.phase === "error" ? "bad" : state.phase === "done" ? "ok" : ""}`} style={{ marginTop: 16 }}
           initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status">
           {state.phase === "working" && <>{state.step}. Confirm in your wallet if asked.</>}
-          {state.phase === "done" && <><svg className="check" viewBox="0 0 56 56" fill="none" stroke="#0f9d63" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block", marginBottom: 8 }}><motion.circle cx="28" cy="28" r="22" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5 }} /><motion.path d="M18 29l7 7 13-14" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.35, duration: 0.35 }} /></svg>Done. <a href={`https://basescan.org/tx/${state.hash}`} target="_blank" rel="noreferrer">View on Basescan</a></>}
+          {state.phase === "done" && <><svg className="check" viewBox="0 0 56 56" fill="none" stroke="#56e39f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block", marginBottom: 8 }}><motion.circle cx="28" cy="28" r="22" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5 }} /><motion.path d="M18 29l7 7 13-14" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.35, duration: 0.35 }} /></svg>Done. <a href={`https://basescan.org/tx/${state.hash}`} target="_blank" rel="noreferrer">View on Basescan</a></>}
           {state.phase === "error" && <>That failed: {state.message}</>}
         </motion.div>
       )}

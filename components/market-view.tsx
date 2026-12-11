@@ -11,6 +11,7 @@ import { useMarkets, pickMarket, termLabel } from "./markets-data";
 import { usePrices } from "./usePrices";
 import { ActionPanel, type Side } from "./action-panel";
 import { YieldCurve } from "./yield-curve";
+import { Mono } from "./fx";
 import { dateLong, daysLeft, goodApr, pct, usd, usdShort } from "./format";
 
 function Tabs<T extends string>({ id, tabs, value, onChange }: { id: string; tabs: readonly (readonly [T, string])[]; value: T; onChange: (t: T) => void }) {
@@ -74,11 +75,11 @@ export function MarketView({ symbol }: { symbol: string }) {
 
   return (
     <>
-      <div className="mbar card">
+      <div className="mbar">
         <Link href="/" className="back" aria-label="All markets" />
-        <div className="mbar-pair"><b>USDC <i>against</i> {symbol}</b><span className="chipsline"><em>Base</em><em>{pct(lltv * 100, 1)} limit</em></span></div>
+        <div className="mbar-pair"><Mono symbol={symbol} big /><div><h1>{symbol}</h1><small>{cfg.name}, borrowed against in USDC</small></div></div>
         <div className="terms" role="group" aria-label="Repay date">
-          {loading && <div className="skel" style={{ width: 200, height: 36 }} />}
+          {loading && <div className="skel" style={{ width: 200, height: 40 }} />}
           {!loading && terms.length === 0 && !error && <span className="muted small">No market for {symbol} yet</span>}
           {terms.map((t) => (
             <button key={t.marketId} aria-pressed={live?.marketId === t.marketId} onClick={() => pick(t.maturity)}>
@@ -87,7 +88,7 @@ export function MarketView({ symbol }: { symbol: string }) {
             </button>
           ))}
         </div>
-        <div className="mprice">{px ? <><b className="num">{usd(px.price)}</b><span className="muted small">{cfg.name}{px.age == null ? ", oracle" : ""}</span></> : px === undefined ? <div className="skel" style={{ width: 80 }} /> : <span className="muted small">Price unreadable</span>}</div>
+        <div className="mprice">{px ? <><b className="num">{usd(px.price)}</b><span className="muted small">{px.age == null ? "oracle price" : "per token"}</span></> : px === undefined ? <div className="skel" style={{ width: 80 }} /> : <span className="muted small">Price unreadable</span>}</div>
       </div>
 
       {error && <div className="note warn">Live offers could not be loaded: {error}</div>}
@@ -104,7 +105,7 @@ export function MarketView({ symbol }: { symbol: string }) {
               <div className="kv"><span>Lender offers</span><b className="num">{live ? live.bids.length : 0}</b></div>
               <div className="kv"><span>Repay date</span><b>{live ? dateLong(live.maturity) : "None"}</b></div>
               <div className="kv"><span>Days left</span><b className="num">{live ? daysLeft(live) : 0}</b></div>
-              <div className="kv"><span>{symbol} price</span><b className="num">{px ? usd(px.price) : "Unreadable"}</b></div>
+              <div className="kv"><span>Liquidation limit</span><b className="num">{pct(lltv * 100, 1)} loan to value</b></div>
             </div>
           ) : (
             <div>
@@ -112,7 +113,6 @@ export function MarketView({ symbol }: { symbol: string }) {
               <div className="kv"><span>Network</span><b>Base</b></div>
               <div className="kv"><span>Loan</span><b>USDC</b></div>
               <div className="kv"><span>Collateral</span><b><a href={`https://basescan.org/address/${cfg.token}`} target="_blank" rel="noreferrer">{symbol} {short(cfg.token)}</a></b></div>
-              <div className="kv"><span>Liquidation limit</span><b className="num">{pct(lltv * 100, 2)}</b></div>
               <div className="kv"><span>Halcyon borrow cap</span><b className="num">{pct(Math.min(cfg.maxLtv, lltv - 0.02) * 100, 1)}</b></div>
             </div>
           )}

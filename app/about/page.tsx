@@ -1,5 +1,4 @@
 import { Page, Stagger, Item } from "../../components/motion";
-import { HomeHero } from "../../components/home-hero";
 import { Week } from "../../components/week";
 import { Faq } from "../../components/faq";
 
@@ -8,13 +7,10 @@ export const metadata = { title: "Guide | Halcyon" };
 export default function About() {
   return (
     <Page>
-      <section className="hero">
-        <h1>Borrow against your stocks at a rate that stays put.</h1>
-        <p className="lede">Lock Coinbase stock tokens on Base, take USDC, and know the full cost and the repay date before you sign.</p>
-        <HomeHero />
-      </section>
-      <section className="section">
-        <h2>How a loan works</h2>
+      <h1 className="page-title">How Halcyon works</h1>
+      <p className="lede">A fixed rate loan against stock tokens, in three steps, and what is coming next.</p>
+      <section className="section" style={{ marginTop: 32 }}>
+        <h2>A loan, start to finish</h2>
         <Stagger>
           <ol className="steps">
             <Item><li><div><h3>Pick a market and a repay date</h3><span className="muted">Each date has its own fixed rate, set by what lenders are offering.</span></div></li></Item>
