@@ -146,7 +146,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             <div className="kv"><span>You repay</span><b>{interest != null ? usd(borrowNum + interest) : "$0.00"}{live ? ` by ${dateLong(live.maturity)}` : ""}</b></div>
             <div className="kv"><span>Loan to value</span><b>{pct(ltv * 100, 1)} of {pct(lltv * 100, 1)} limit</b></div>
           </div>
-          <div className="healthline"><Meter value={ltv} max={lltv} cap={cap} /></div>
+          {ltv > 0 && <div className="healthline"><Meter value={ltv} max={lltv} cap={cap} /></div>}
           <div className="kv"><span>Liquidation price</span><b>{liqPrice && px && !borrowProblem ? `${usd(liqPrice)} (now ${usd(px)})` : "Enter amounts"}</b></div>
           {dropToLiq != null && dropToLiq > 0 && dropToLiq < 0.25 && !borrowProblem && (
             <div className="note warn" role="alert">A {pct(dropToLiq * 100, 1)} drop in {symbol} lets liquidators sell your collateral, at any hour, with a penalty. Borrow less to leave more room.</div>
