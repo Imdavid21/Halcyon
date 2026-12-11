@@ -23,7 +23,7 @@ export function YieldCurve({ terms, selected, onPick }: { terms: LiveMarket[]; s
           <text x={L - 8} y={y(t) + 4} textAnchor="end">{t.toFixed(2)}%</text>
         </g>
       ))}
-      <defs><linearGradient id="curvefill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#97FCE4" stopOpacity=".28" /><stop offset="1" stopColor="#97FCE4" stopOpacity="0" /></linearGradient></defs>
+      <defs><linearGradient id="curvefill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#6E9DFF" stopOpacity=".28" /><stop offset="1" stopColor="#6E9DFF" stopOpacity="0" /></linearGradient></defs>
       <path d={`${d} L${x(pts.length - 1).toFixed(1)},${H - B} L${x(0).toFixed(1)},${H - B} Z`} className="area" />
       <path d={d} className="line" pathLength={1} />
       {pts.map((p, i) => (

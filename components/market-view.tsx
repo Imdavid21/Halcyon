@@ -11,7 +11,8 @@ import { useMarkets, pickMarket, termLabel } from "./markets-data";
 import { usePrices } from "./usePrices";
 import { ActionPanel, type Side } from "./action-panel";
 import { YieldCurve } from "./yield-curve";
-import { Mono } from "./fx";
+import { Mono, BaseIcon } from "./fx";
+import { Meter } from "./ascii";
 import { dateLong, daysLeft, goodApr, pct, usd, usdShort } from "./format";
 
 function Tabs<T extends string>({ id, tabs, value, onChange }: { id: string; tabs: readonly (readonly [T, string])[]; value: T; onChange: (t: T) => void }) {
@@ -77,7 +78,7 @@ export function MarketView({ symbol }: { symbol: string }) {
     <>
       <div className="mbar">
         <Link href="/" className="back" aria-label="All markets" />
-        <div className="mbar-pair"><Mono symbol={symbol} big /><div><h1>{symbol}</h1><small>{cfg.name}, borrowed against in USDC</small></div></div>
+        <div className="mbar-pair"><Mono symbol={symbol} big /><div><h1>{symbol}</h1><small><BaseIcon /> {cfg.name}, borrowed against in USDC</small></div></div>
         <div className="terms" role="group" aria-label="Repay date">
           {loading && <div className="skel" style={{ width: 200, height: 40 }} />}
           {!loading && terms.length === 0 && !error && <span className="muted small">No market for {symbol} yet</span>}
@@ -105,7 +106,7 @@ export function MarketView({ symbol }: { symbol: string }) {
               <div className="kv"><span>Lender offers</span><b className="num">{live ? live.bids.length : 0}</b></div>
               <div className="kv"><span>Repay date</span><b>{live ? dateLong(live.maturity) : "None"}</b></div>
               <div className="kv"><span>Days left</span><b className="num">{live ? daysLeft(live) : 0}</b></div>
-              <div className="kv"><span>Liquidation limit</span><b className="num">{pct(lltv * 100, 1)} loan to value</b></div>
+              <div className="kv"><span>Liquidation limit</span><b className="num">{pct(lltv * 100, 1)} of value</b></div>
             </div>
           ) : (
             <div>
@@ -123,11 +124,10 @@ export function MarketView({ symbol }: { symbol: string }) {
             <h2>Lender offers</h2>
             {rows.length > 0 ? (
               <div className="book">
-                <div className="book-h"><span>Rate</span><span>Price</span><span>USDC</span><span>Total</span></div>
+                <div className="book-h"><span>Rate</span><span>Price</span><span>USDC</span><span>Total</span><span>Depth</span></div>
                 {rows.map((b, i) => (
                   <div className="book-r" key={i}>
-                    <i style={{ width: `${(b.total / run) * 100}%` }} />
-                    <span className="num">{pct(b.aprPct, 1)}</span><span className="num">{(1 / (1 + b.feeBps / 10_000)).toFixed(5)}</span><span className="num">{b.usdc.toFixed(2)}</span><span className="num">{b.total.toFixed(2)}</span>
+                    <span className="num">{pct(b.aprPct, 1)}</span><span className="num">{(1 / (1 + b.feeBps / 10_000)).toFixed(5)}</span><span className="num">{b.usdc.toFixed(2)}</span><span className="num">{b.total.toFixed(2)}</span><span><Meter value={b.total} max={run} width={10} /></span>
                   </div>
                 ))}
                 <p className="muted small" style={{ margin: "10px 0 0" }}>Price is what one USDC due at the repay date costs today. Borrowers are filled from the top.</p>

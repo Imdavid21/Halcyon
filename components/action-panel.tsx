@@ -10,21 +10,12 @@ import { postLendOffer } from "../lib/lend";
 import { useBalances } from "./useBalances";
 import { TxStatus, useTx } from "./tx";
 import { Tap } from "./motion";
+import { Meter } from "./ascii";
+import { Tok } from "./fx";
 import { dateLong, daysLeft, fillFee, goodApr, pct, usd } from "./format";
 
 export type Side = "borrow" | "lend";
 const clean = (v: string) => v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
-
-function Health({ ltv, cap, lltv }: { ltv: number; cap: number; lltv: number }) {
-  const n = 32, filled = Math.round(Math.min(1, ltv / lltv) * n), capAt = Math.round((cap / lltv) * n);
-  return (
-    <div className="health" aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
-        <i key={i} className={i < filled ? (i >= capAt ? "bad" : i >= capAt * 0.75 ? "warn" : "ok") : ""} />
-      ))}
-    </div>
-  );
-}
 
 export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: string; live?: LiveMarket; price: number | null | undefined; side: Side; onSide: (s: Side) => void }) {
   const w = useWallet();
@@ -127,7 +118,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
         <>
           <div className="otype"><span>Market order</span><small>Fills now from the cheapest lender offers</small></div>
           <label className="box">
-            <span className="box-top"><span>You lock</span><span className="tok">{symbol}</span></span>
+            <span className="box-top"><span>You lock</span><span className="tok"><Tok symbol={symbol} />{symbol}</span></span>
             <input inputMode="decimal" placeholder="0" value={coll} onChange={(e) => setColl(clean(e.target.value))} aria-label={`${symbol} to lock`} />
             <span className="box-bot">
               <span>{value != null ? usd(value) : "$0.00"}</span>
@@ -141,7 +132,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             </span>
           </label>
           <label className="box">
-            <span className="box-top"><span>You get</span><span className="tok">USDC</span></span>
+            <span className="box-top"><span>You get</span><span className="tok"><Tok symbol="USDC" />USDC</span></span>
             <input inputMode="decimal" placeholder="0" value={borrow} onChange={(e) => setBorrow(clean(e.target.value))} aria-label="USDC to borrow" />
             <span className="box-bot">
               <span>{live ? `${usd(live.bidDepthUsdc)} on offer` : ""}</span>
@@ -155,7 +146,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             <div className="kv"><span>You repay</span><b>{interest != null ? usd(borrowNum + interest) : "$0.00"}{live ? ` by ${dateLong(live.maturity)}` : ""}</b></div>
             <div className="kv"><span>Loan to value</span><b>{pct(ltv * 100, 1)} of {pct(lltv * 100, 1)} limit</b></div>
           </div>
-          <Health ltv={ltv} cap={cap} lltv={lltv} />
+          <div className="healthline"><Meter value={ltv} max={lltv} cap={cap} /></div>
           <div className="kv"><span>Liquidation price</span><b>{liqPrice && px ? `${usd(liqPrice)} (now ${usd(px)})` : "Enter amounts"}</b></div>
           {dropToLiq != null && dropToLiq > 0 && dropToLiq < 0.25 && !borrowProblem && (
             <div className="note warn" role="alert">A {pct(dropToLiq * 100, 1)} drop in {symbol} lets liquidators sell your collateral, at any hour, with a penalty. Borrow less to leave more room.</div>
@@ -166,7 +157,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
         <>
           <div className="otype"><span>Limit order</span><small>You name the rate and wait for a borrower</small></div>
           <label className="box">
-            <span className="box-top"><span>You lend</span><span className="tok">USDC</span></span>
+            <span className="box-top"><span>You lend</span><span className="tok"><Tok symbol="USDC" />USDC</span></span>
             <input inputMode="decimal" placeholder="0" value={amount} onChange={(e) => setAmount(clean(e.target.value))} aria-label="USDC to lend" />
             <span className="box-bot">
               <span>{usdc ? `${usd(usdc.value)} in wallet` : ""}</span>

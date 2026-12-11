@@ -1,12 +1,10 @@
 "use client";
-import type React from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import { useMarkets } from "./markets-data";
 import { goodApr, pct } from "./format";
+import { AsciiField, Banner } from "./ascii";
 
-const Aurora = dynamic(() => import("./bg/Aurora"), { ssr: false }) as unknown as React.ComponentType<Record<string, unknown>>;
 const spring = { type: "spring" as const, stiffness: 260, damping: 28 };
 const rise = { hidden: { opacity: 0, y: 14 }, show: (i = 0) => ({ opacity: 1, y: 0, transition: { ...spring, delay: i * 0.06 } }) };
 
@@ -16,8 +14,9 @@ export function HomeHero() {
   const best = live[0];
   return (
     <section className="hero">
-      <div className="aura"><Aurora colorStops={["#0E5A50", "#97FCE4", "#2E8F7E"]} amplitude={1.1} blend={0.6} speed={0.7} mouseInteraction={false} /></div>
+      <div className="aura"><AsciiField /></div>
       <div className="heroin">
+        <Banner className="hero-banner" />
         <motion.h1 variants={rise} initial="hidden" animate="show" custom={0}>Fixed rates on your stocks.</motion.h1>
         <motion.p className="lede" variants={rise} initial="hidden" animate="show" custom={1}>
           Borrow USDC against Coinbase stock tokens on Base{best ? <>, from <b className="num">{pct(goodApr(best) as number)}</b> a year</> : null}. The rate and the repay date are locked before you sign.

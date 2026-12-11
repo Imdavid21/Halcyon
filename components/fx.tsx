@@ -18,17 +18,36 @@ export function Fx() {
   return null;
 }
 
-const HUE: Record<string, number> = { NVDAc: 150, AAPLc: 205, METAc: 228, GOOGLc: 38 };
-/** A ticker tile in the stock's own hue. Not a logo. */
+import { useState } from "react";
+
+/** An image can fail before React attaches onError, so check it once it mounts too. */
+const failed = (set: (b: boolean) => void) => (el: HTMLImageElement | null) => { if (el && el.complete && el.naturalWidth === 0) set(true); };
+
+const cdn = (symbol: string) => `https://cdn.morpho.org/assets/logos/${symbol.toLowerCase()}.svg`;
+/** The token's logo from the Morpho asset list. Falls back to an ASCII tile when none loads. */
 export function Mono({ symbol, big = false }: { symbol: string; big?: boolean }) {
-  return <span className={big ? "mono big" : "mono"} style={{ ["--h" as string]: HUE[symbol] ?? 180 }} aria-hidden="true">{symbol[0]}</span>;
+  const [bad, setBad] = useState(false);
+  const size = big ? 44 : 36;
+  if (bad) return <span className={big ? "mono big" : "mono"} aria-hidden="true">[{symbol[0]}]</span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className={big ? "tokimg big" : "tokimg"} src={cdn(symbol)} width={size} height={size} alt="" ref={failed(setBad)} onError={() => setBad(true)} />;
+}
+/** Small token logo for inline labels such as USDC. */
+export function Tok({ symbol, size = 18 }: { symbol: string; size?: number }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="tokimg sm" src={cdn(symbol)} width={size} height={size} alt="" ref={failed(setBad)} onError={() => setBad(true)} />;
+}
+/** Base chain logo from the DefiLlama icon set. Hidden if it does not load. */
+export function BaseIcon({ size = 16 }: { size?: number }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="tokimg sm" src="https://icons.llamao.fi/icons/chains/rsz_base.jpg" width={size} height={size} alt="Base" title="Base" ref={failed(setBad)} onError={() => setBad(true)} />;
 }
 
-/** The Halcyon mark: a sun sitting on a still horizon. */
+/** The Halcyon mark: a still wave held in brackets. */
 export function Mark({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="#97FCE4" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-      <path d="M7 18a9 9 0 0118 0" /><path d="M3 18h26" /><path d="M9 23.5h14" /><path d="M13 28h6" />
-    </svg>
-  );
+  return <span className="amark" style={{ fontSize: size * 0.72 }} aria-hidden="true">[~]</span>;
 }
