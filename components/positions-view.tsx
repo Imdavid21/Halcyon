@@ -138,7 +138,7 @@ function SignedOut() {
     <div className="pf-out">
       <div className="pf-cta">
         <h2>See your loans in one place</h2>
-        <p>Sign in with your own crypto wallet, or with email or Google. If you do not have a wallet, one is created for you on Base.</p>
+        <p>Sign in with email, Google or a wallet. If you do not have a wallet, one is created for you on Base.</p>
         <div className="row">
           {w.configured
             ? <button className="btn blue" onClick={w.login} disabled={!w.ready}>Sign in</button>

@@ -46,7 +46,7 @@ export function Nav() {
           ))}
         </div>
         {w.address ? (
-          <button className="btn quiet small" onClick={w.logout} title={w.via === "wallet" ? "Disconnect wallet" : "Sign out"}>{short(w.address)}</button>
+          <button className="btn quiet small" onClick={w.logout} title="Sign out">{short(w.address)}</button>
         ) : (
           <button className="btn blue small" onClick={() => { buzz(); w.login(); }} disabled={!w.configured || !w.ready} title={w.configured ? undefined : "Sign in is unavailable right now"}>Sign in</button>
         )}
