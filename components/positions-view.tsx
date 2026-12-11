@@ -74,7 +74,7 @@ function View({ address }: { address: Address }) {
         ))}
       </div>
 
-      {(error || err) && tab !== "wallet" && <div className="note warn" style={{ marginTop: 16 }}>Could not read positions: {err ?? error}</div>}
+      {(error || err) && tab !== "wallet" && <div className="note warn" style={{ marginTop: 16 }}>Could not read your positions. Try again in a moment.</div>}
       <TxStatus state={tx.state} />
 
       {tab === "loans" && (
@@ -112,11 +112,11 @@ function View({ address }: { address: Address }) {
 
       {tab === "wallet" && (
         <div className="plist">
-          {error && <div className="note bad">{error}</div>}
+          {error && <div className="note bad">Could not read your wallet. Try again in a moment.</div>}
           <div className="card pos"><div><b className="sym">USDC</b><small>Base</small></div><div><b>{usdc ? <Num value={usdc.value} decimals={2} prefix="$" /> : "..."}</b><small>Balance</small></div><div /><div /></div>
           {stocks.map((s) => (
             <div className="card pos" key={s.symbol}>
-              <div><b className="sym">{s.symbol}</b><small>{s.price ? `${usd(s.price)} per token` : "No feed price"}</small></div>
+              <div><b className="sym">{s.symbol}</b><small>{s.price ? `${usd(s.price)} per token` : "Price unavailable"}</small></div>
               <div><b><Num value={s.value} decimals={4} /></b><small>Tokens</small></div>
               <div>{s.price ? <><b><Num value={s.value * s.price} decimals={2} prefix="$" /></b><small>Value</small></> : null}</div>
               <Link className="btn quiet" href={`/markets/${s.symbol}?side=borrow`}>Borrow</Link>

@@ -30,7 +30,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <footer>
               <span className="brand"><Mark size={20} />Halcyon</span>
               <span className="flinks"><Link href="/">Markets</Link><Link href="/positions">Portfolio</Link><Link href="/about">Guide</Link><Link href="/risk">Risk</Link></span>
-              <span>Unaudited. Not available in the United States.</span>
             </footer>
           </div>
         </WalletProvider>

@@ -6,7 +6,7 @@ import { useWallet } from "../lib/wallet";
 export function Gate({ children }: { children: (address: `0x${string}`) => ReactNode }) {
   const w = useWallet();
   if (!w.configured) {
-    return <div className="note warn">Wallets are not switched on for this deployment yet. The site owner needs to set NEXT_PUBLIC_PRIVY_APP_ID.</div>;
+    return <div className="note warn">Sign in is unavailable right now. Please try again later.</div>;
   }
   if (!w.address) {
     return (

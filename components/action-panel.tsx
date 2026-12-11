@@ -147,7 +147,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             <div className="kv"><span>Loan to value</span><b>{pct(ltv * 100, 1)} of {pct(lltv * 100, 1)} limit</b></div>
           </div>
           <div className="healthline"><Meter value={ltv} max={lltv} cap={cap} /></div>
-          <div className="kv"><span>Liquidation price</span><b>{liqPrice && px ? `${usd(liqPrice)} (now ${usd(px)})` : "Enter amounts"}</b></div>
+          <div className="kv"><span>Liquidation price</span><b>{liqPrice && px && !borrowProblem ? `${usd(liqPrice)} (now ${usd(px)})` : "Enter amounts"}</b></div>
           {dropToLiq != null && dropToLiq > 0 && dropToLiq < 0.25 && !borrowProblem && (
             <div className="note warn" role="alert">A {pct(dropToLiq * 100, 1)} drop in {symbol} lets liquidators sell your collateral, at any hour, with a penalty. Borrow less to leave more room.</div>
           )}
@@ -182,7 +182,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
 
       <div className="cta">
         {!w.configured ? (
-          <div className="note warn">Sign in is not switched on for this site yet, so you can look up rates but not trade.</div>
+          <div className="note warn">Sign in is unavailable right now. You can still check rates.</div>
         ) : !w.address ? (
           <Tap className="btn blue wide" onClick={w.login} disabled={!w.ready}>Sign in to {side}</Tap>
         ) : review ? (

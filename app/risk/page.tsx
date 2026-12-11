@@ -33,8 +33,8 @@ export default function Risk() {
             <Item><div className="note"><h3>Gaps for lenders</h3>A stock can open far below its last price after earnings, a halt or a weekend. If it falls through the collateral cushion before liquidators act, lenders take the loss.</div></Item>
             <Item><div className="note"><h3>Thin markets</h3>These markets are new and small. A lender may wait for a borrower, and Exit early only works when someone is bidding.</div></Item>
             <Item><div className="note"><h3>Price and token risk</h3>Prices come from oracles on Base and the tokens are issued by Coinbase. A fault in either one reaches the loan.</div></Item>
-            <Item><div className="note"><h3>Access</h3>Coinbase stock tokens are for eligible holders outside the United States. This site blocks US traffic. Nothing here is legal or financial advice.</div></Item>
-            <Item><div className="note"><h3>Software</h3>The contracts are Morpho's. This interface is unaudited and was built in days for a hackathon. Start small.</div></Item>
+            <Item><div className="note"><h3>Access</h3>Coinbase stock tokens are for eligible holders outside the United States. Nothing here is legal or financial advice.</div></Item>
+            <Item><div className="note"><h3>Software</h3>The loan contracts are Morpho's. Halcyon's own interface has not had an independent audit, so start with small amounts.</div></Item>
           </div>
         </Stagger>
       </section>

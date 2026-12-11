@@ -89,10 +89,10 @@ export function MarketView({ symbol }: { symbol: string }) {
             </button>
           ))}
         </div>
-        <div className="mprice">{px ? <><b className="num">{usd(px.price)}</b><span className="muted small">{px.age == null ? "oracle price" : "per token"}</span></> : px === undefined ? <div className="skel" style={{ width: 80 }} /> : <span className="muted small">Price unreadable</span>}</div>
+        <div className="mprice">{px ? <><b className="num">{usd(px.price)}</b><span className="muted small">per token</span></> : px === undefined ? <div className="skel" style={{ width: 80 }} /> : <span className="muted small">Price unreadable</span>}</div>
       </div>
 
-      {error && <div className="note warn">Live offers could not be loaded: {error}</div>}
+      {error && <div className="note warn">Rates are not loading right now. This page retries every 30 seconds.</div>}
 
       <div className="mgrid3">
         <aside className="mside"><ActionPanel symbol={symbol} live={live} price={px === undefined ? undefined : px?.price ?? null} side={side} onSide={setSide} /></aside>
@@ -103,7 +103,6 @@ export function MarketView({ symbol }: { symbol: string }) {
             <div>
               <div className="kv"><span>Borrow at</span><b className="num">{apr != null ? pct(apr) : "No offers"}</b></div>
               <div className="kv"><span>Borrow liquidity</span><b className="num">{live ? usdShort(live.bidDepthUsdc) : "$0.00"}</b></div>
-              <div className="kv"><span>Lender offers</span><b className="num">{live ? live.bids.length : 0}</b></div>
               <div className="kv"><span>Repay date</span><b>{live ? dateLong(live.maturity) : "None"}</b></div>
               <div className="kv"><span>Days left</span><b className="num">{live ? daysLeft(live) : 0}</b></div>
               <div className="kv"><span>Liquidation limit</span><b className="num">{pct(lltv * 100, 1)} of value</b></div>
@@ -114,7 +113,7 @@ export function MarketView({ symbol }: { symbol: string }) {
               <div className="kv"><span>Network</span><b>Base</b></div>
               <div className="kv"><span>Loan</span><b>USDC</b></div>
               <div className="kv"><span>Collateral</span><b><a href={`https://basescan.org/address/${cfg.token}`} target="_blank" rel="noreferrer">{symbol} {short(cfg.token)}</a></b></div>
-              <div className="kv"><span>Halcyon borrow cap</span><b className="num">{pct(Math.min(cfg.maxLtv, lltv - 0.02) * 100, 1)}</b></div>
+              <div className="kv"><span>Most you can borrow</span><b className="num">{pct(Math.min(cfg.maxLtv, lltv - 0.02) * 100, 1)}</b></div>
             </div>
           )}
         </section>

@@ -21,7 +21,7 @@ export default function About() {
       </section>
       <section className="section">
         <h2>Weekend loans are next</h2>
-        <p className="lede" style={{ marginTop: 0 }}>US stock prices stop updating from Friday evening to Sunday evening. Halcyon is built to add loans that open before that gap and close on Monday morning. Those markets are not live on Morpho yet, so today you borrow to the monthly dates.</p>
+        <p className="lede" style={{ marginTop: 0 }}>US stock prices stop updating from Friday evening to Sunday evening. Halcyon will add loans that open before that gap and close on Monday morning. Until then, loans run to the monthly dates.</p>
         <Week />
       </section>
       <section className="section">

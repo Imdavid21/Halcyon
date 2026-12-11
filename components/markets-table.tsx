@@ -21,13 +21,9 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
 
   return (
     <>
-      {error && <div className="note warn" style={{ marginBottom: 16 }}>Live offers could not be loaded: {error}</div>}
+      {error && <div className="note warn" style={{ marginBottom: 16 }}>Rates are not loading right now. This page retries every 30 seconds.</div>}
       <div className="apphead" id="markets">
         <h2>Markets</h2>
-        <div className="pills">
-          <span>Open dates <b className="num">{loading ? "..." : markets.length}</b></span>
-          <span>Deepest <b className="num">{loading ? "..." : usdShort(markets.reduce((s, m) => Math.max(s, m.bidDepthUsdc), 0))}</b></span>
-        </div>
       </div>
       <div className="mtable">
         <div className="mt-h" aria-hidden="true"><span>Stock</span><span>Price</span><span>Borrow at</span><span>On offer</span><span /></div>
@@ -46,7 +42,7 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div className="mt-terms" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: [0.2, 0.7, 0.2, 1] }}>
-                    {terms.length === 0 && <div className="mt-empty">{loading ? "Loading" : `Morpho has no fixed rate market for ${m.symbol} yet.`} <Link href={`/markets/${m.symbol}`}>Open {m.symbol}</Link></div>}
+                    {terms.length === 0 && <div className="mt-empty">{loading ? "Loading" : `No market for ${m.symbol} yet.`} <Link href={`/markets/${m.symbol}`}>Open {m.symbol}</Link></div>}
                     {terms.map((t) => {
                       const apr = goodApr(t);
                       return (

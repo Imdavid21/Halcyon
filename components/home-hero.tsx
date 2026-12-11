@@ -6,7 +6,7 @@ import { goodApr, pct } from "./format";
 import dynamic from "next/dynamic";
 import type React from "react";
 
-const LetterGlitch = dynamic(() => import("./bg/LetterGlitch"), { ssr: false }) as unknown as React.ComponentType<Record<string, unknown>>;
+const Aurora = dynamic(() => import("./bg/Aurora"), { ssr: false }) as unknown as React.ComponentType<Record<string, unknown>>;
 
 const spring = { type: "spring" as const, stiffness: 260, damping: 28 };
 const rise = { hidden: { opacity: 0, y: 14 }, show: (i = 0) => ({ opacity: 1, y: 0, transition: { ...spring, delay: i * 0.06 } }) };
@@ -17,7 +17,7 @@ export function HomeHero() {
   const best = live[0];
   return (
     <section className="hero">
-      <div className="aura"><LetterGlitch glitchColors={["#1554F0", "#6E9DFF", "#0A2A8F"]} baseColor="#3D6FE8" characters="01~[]{}/\\|=+*#%$.:" fontSize={14} baseOpacity={0.42} glitchAmount={0.7} speed={0.8} flow={0.6} centerFade={0.5} intro={false} backgroundColor="#000000" /></div>
+      <div className="aura"><Aurora colorStops={["#1554F0", "#8FB4FF", "#2E6BFF"]} amplitude={1.25} blend={0.65} speed={0.9} mouseInteraction={false} /></div>
       <div className="heroin">
         <motion.h1 variants={rise} initial="hidden" animate="show" custom={0}>Fixed rates on your stocks.</motion.h1>
         <motion.p className="lede" variants={rise} initial="hidden" animate="show" custom={1}>

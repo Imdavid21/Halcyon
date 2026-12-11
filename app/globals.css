@@ -411,3 +411,7 @@ footer { margin-top: 96px; }
 @media (min-width: 820px) { .assets { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 56px; } }
 .aura { pointer-events: none; }
 .aura { -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+/* phones already have the tab bar, so the footer does not repeat the links */
+@media (max-width: 819px) { footer .flinks { display: none; } footer { margin-top: 56px; padding-bottom: 24px; } }
+/* the hero light is Aurora, shown only through a field of characters */
+.aura { opacity: 1; -webkit-mask-image: url(/thumbs/glyphs.svg), linear-gradient(#000 50%, transparent 96%); mask-image: url(/thumbs/glyphs.svg), linear-gradient(#000 50%, transparent 96%); -webkit-mask-size: 924px 540px, 100% 100%; mask-size: 924px 540px, 100% 100%; -webkit-mask-repeat: repeat, no-repeat; mask-repeat: repeat, no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; }
