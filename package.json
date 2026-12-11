@@ -10,6 +10,7 @@
     "keeper": "tsx keeper/settle.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "@morpho-org/midnight-sdk": "^2.0.0",
     "@morpho-org/morpho-sdk": "^7.0.0",
     "@morpho-org/morpho-ts": "^4.7.0",

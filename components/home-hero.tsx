@@ -1,45 +1,31 @@
 "use client";
+import type React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMarkets, termLabel } from "./markets-data";
-import { goodApr, usdShort, daysLeft } from "./format";
-import { Num } from "./motion";
-import { YieldCurve } from "./yield-curve";
+import dynamic from "next/dynamic";
+import { motion } from "motion/react";
+import { useMarkets } from "./markets-data";
+import { goodApr, pct } from "./format";
 
-const WORDS = ["Fixed", "rates", "on", "your", "stocks."];
+const Aurora = dynamic(() => import("./bg/Aurora"), { ssr: false }) as React.ComponentType<Record<string, unknown>>;
+const spring = { type: "spring" as const, stiffness: 260, damping: 28 };
+const rise = { hidden: { opacity: 0, y: 14 }, show: (i = 0) => ({ opacity: 1, y: 0, transition: { ...spring, delay: i * 0.06 } }) };
 
-/** The pitch on the left, the live product on the right: today's cheapest rate and the curve it sits on. */
 export function HomeHero() {
-  const { markets, loading } = useMarkets();
-  const router = useRouter();
+  const { markets } = useMarkets();
   const live = markets.filter((m) => goodApr(m) != null && m.bidDepthUsdc > 0).sort((a, b) => (goodApr(a) as number) - (goodApr(b) as number));
   const best = live[0];
-  const terms = best ? markets.filter((m) => m.symbol === best.symbol) : [];
-  const to = best ? `/markets/${best.symbol}?term=${best.maturity}` : "/";
   return (
     <section className="hero">
-      <div>
-        <h1 aria-label={WORDS.join(" ")}>{WORDS.map((w, i) => <span key={w} aria-hidden="true" style={{ ["--i" as string]: i }}>{i === 0 ? <em>{w}</em> : w}&nbsp;</span>)}</h1>
-        <p className="lede">Borrow USDC against Coinbase stock tokens on Base. The rate and the repay date are locked before you sign. Loans settle on Morpho.</p>
-        <div className="row">
-          <Link className="btn blue" href={`${to}${best ? "&" : "?"}side=borrow`}>Borrow USDC</Link>
-          <Link className="btn quiet" href={`${to}${best ? "&" : "?"}side=lend`}>Lend USDC</Link>
-        </div>
-      </div>
-      <div className="quote">
-        {loading ? <div className="skel" style={{ height: 260, width: "100%" }} /> : best ? (
-          <>
-            <div className="quote-top"><span>Cheapest loan right now</span><span className="live"><i />Live</span></div>
-            <div className="quote-rate"><Num value={goodApr(best) as number} decimals={2} suffix="%" /><small>a year, fixed</small></div>
-            <p>Against {best.symbol}, repaid by {termLabel(best)} ({daysLeft(best)} days). {usdShort(best.bidDepthUsdc)} on offer. Tap a date to open it.</p>
-            <YieldCurve terms={terms} selected={best.marketId} onPick={(m) => router.push(`/markets/${m.symbol}?term=${m.maturity}&side=borrow`)} />
-          </>
-        ) : (
-          <>
-            <div className="quote-top"><span>No lender offers are live right now</span></div>
-            <p style={{ marginTop: 12 }}>Be the first lender and you set the rate borrowers see.</p>
-          </>
-        )}
+      <div className="aura"><Aurora colorStops={["#0E5A50", "#97FCE4", "#2E8F7E"]} amplitude={1.1} blend={0.6} speed={0.7} mouseInteraction={false} /></div>
+      <div className="heroin">
+        <motion.h1 variants={rise} initial="hidden" animate="show" custom={0}>Fixed rates on your stocks.</motion.h1>
+        <motion.p className="lede" variants={rise} initial="hidden" animate="show" custom={1}>
+          Borrow USDC against Coinbase stock tokens on Base{best ? <>, from <b className="num">{pct(goodApr(best) as number)}</b> a year</> : null}. The rate and the repay date are locked before you sign.
+        </motion.p>
+        <motion.div className="row" variants={rise} initial="hidden" animate="show" custom={2}>
+          <Link className="btn blue" href={best ? `/markets/${best.symbol}?term=${best.maturity}&side=borrow` : "#markets"}>Borrow USDC</Link>
+          <Link className="btn" href={best ? `/markets/${best.symbol}?term=${best.maturity}&side=lend` : "#markets"}>Lend USDC</Link>
+        </motion.div>
       </div>
     </section>
   );

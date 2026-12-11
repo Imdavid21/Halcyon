@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
+import { useEffect, useState } from "react";
 import { useWallet } from "../lib/wallet";
 import { short } from "../lib/markets";
+import { Mark } from "./fx";
 
 const I = {
   home: <path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" />,
@@ -25,11 +27,17 @@ const buzz = () => { try { navigator.vibrate?.(6); } catch { /* unsupported */ }
 export function Nav() {
   const path = usePathname();
   const w = useWallet();
+  const [edge, setEdge] = useState(false);
+  useEffect(() => {
+    const f = () => setEdge(window.scrollY > 24);
+    f(); window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
   const on = (h: string) => (h === "/" ? path === "/" || path.startsWith("/markets") : path.startsWith(h));
   return (
     <>
-      <nav className="nav" aria-label="Main">
-        <Link href="/" className="brand"><span className="mark" />Halcyon</Link>
+      <nav className="nav" aria-label="Main" data-edge={edge ? 1 : 0}>
+        <Link href="/" className="brand"><Mark />Halcyon</Link>
         <div className="links">
           {DESK.map((l) => (
             <Link key={l.href} href={l.href} aria-current={on(l.href) ? "page" : undefined}>
@@ -41,7 +49,7 @@ export function Nav() {
         {w.address ? (
           <button className="btn quiet small" onClick={w.logout} title="Sign out">{short(w.address)}</button>
         ) : (
-          <button className="btn small" onClick={() => { buzz(); w.login(); }} disabled={!w.configured || !w.ready} title={w.configured ? undefined : "Sign in is not set up on this site yet"}>Sign in</button>
+          <button className="btn blue small" onClick={() => { buzz(); w.login(); }} disabled={!w.configured || !w.ready} title={w.configured ? undefined : "Sign in is not set up on this site yet"}>Sign in</button>
         )}
       </nav>
       <nav className="tabs" aria-label="Sections">

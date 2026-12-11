@@ -22,7 +22,7 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
   return (
     <>
       {error && <div className="note warn" style={{ marginBottom: 16 }}>Live offers could not be loaded: {error}</div>}
-      <div className="apphead">
+      <div className="apphead" id="markets">
         <h2>Markets</h2>
         <div className="pills">
           <span>Open dates <b className="num">{loading ? "..." : markets.length}</b></span>
