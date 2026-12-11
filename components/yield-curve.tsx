@@ -29,7 +29,7 @@ export function YieldCurve({ terms, selected, onPick }: { terms: LiveMarket[]; s
       {pts.map((p, i) => (
         <g key={p.marketId} className="pt" tabIndex={0} role="button" aria-label={`${termLabel(p)}, ${(p.aprPct as number).toFixed(2)} percent`} aria-pressed={p.marketId === selected}
           onClick={() => onPick(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p); } }}>
-          <circle cx={x(i)} cy={y(p.aprPct as number)} r={18} className="hit" />
+          <rect x={Math.max(0, x(i) - (W - L - R) / (pts.length - 1) / 2)} y={0} width={(W - L - R) / (pts.length - 1)} height={H} className="hit" />
           <circle cx={x(i)} cy={y(p.aprPct as number)} r={p.marketId === selected ? 7 : 5} className={p.marketId === selected ? "dot on" : "dot"} />
           <text x={x(i)} y={H - 10} textAnchor={i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}>{termLabel(p)}</text>
         </g>
