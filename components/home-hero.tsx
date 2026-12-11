@@ -30,7 +30,7 @@ export function HomeHero() {
         <>
           <div className="quote-top"><span>No lender offers are live right now</span></div>
           <p>Be the first lender and you set the rate borrowers see.</p>
-          <div className="quote-cta"><Link className="btn blue" href="/markets">See markets</Link></div>
+          <div className="quote-cta"><Link className="btn blue" href="/">See markets</Link></div>
         </>
       )}
     </div>

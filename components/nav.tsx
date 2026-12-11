@@ -13,9 +13,9 @@ const I = {
   positions: <><rect x="4" y="6" width="16" height="13" rx="3" /><path d="M16 12.5h.01M4 10h16" /></>,
 };
 const TABS = [
-  { href: "/", label: "Home", icon: I.home },
-  { href: "/markets", label: "Markets", icon: I.markets },
+  { href: "/", label: "Markets", icon: I.markets },
   { href: "/positions", label: "Portfolio", icon: I.positions },
+  { href: "/about", label: "Guide", icon: I.home },
   { href: "/risk", label: "Risk", icon: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M12 9v4m0 3h.01" /></> },
 ];
 const DESK = TABS.map((t) => ({ href: t.href, label: t.label }));
@@ -25,7 +25,7 @@ const buzz = () => { try { navigator.vibrate?.(6); } catch { /* unsupported */ }
 export function Nav() {
   const path = usePathname();
   const w = useWallet();
-  const on = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
+  const on = (h: string) => (h === "/" ? path === "/" || path.startsWith("/markets") : path.startsWith(h));
   return (
     <>
       <nav className="nav" aria-label="Main">

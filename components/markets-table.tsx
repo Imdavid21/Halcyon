@@ -21,15 +21,24 @@ export function MarketsTable({ compact = false }: { compact?: boolean }) {
   return (
     <>
       {error && <div className="note warn" style={{ marginBottom: 16 }}>Live offers could not be loaded: {error}</div>}
+      {!compact && (
+        <div className="apphead">
+          <h1>Fixed rate markets</h1>
+          <div className="pills">
+            <span>Markets <b className="num">{loading ? "..." : markets.length}</b></span>
+            <span>Most on offer <b className="num">{loading ? "..." : usdShort(markets.reduce((s, m) => Math.max(s, m.bidDepthUsdc), 0))}</b></span>
+          </div>
+        </div>
+      )}
       <div className="mtable" role="table" aria-label="Markets">
-        <div className="mt-h" role="row"><span>Stock</span><span>Price</span><span>Borrow at</span><span>On offer</span><span /></div>
+        <div className="mt-h" role="row"><span>Market</span><span>Price</span><span>Borrow at</span><span>On offer</span><span /></div>
         {rows.map(({ m, terms, lo, hi, depth }) => {
           const px = prices[m.symbol];
           const isOpen = open === m.symbol;
           return (
             <div key={m.symbol} className="mt-g">
               <button className="mt-r" role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : m.symbol)}>
-                <span className="mt-sym"><b>{m.symbol}</b><small>{m.name}</small></span>
+                <span className="mt-sym"><b>USDC <i>against</i> {m.symbol}</b><small className="chipsline"><em>Base</em>{terms[0] ? <em>{pct(terms[0].lltv * 100, 1)} limit</em> : null}<em>{m.name}</em></small></span>
                 <span data-l="Price" className="num">{px ? usd(px.price) : px === undefined && (loading || m.feed) ? <i className="skel" style={{ width: 56, display: "inline-block" }} /> : "Unreadable"}</span>
                 <span data-l="Borrow at" className="num">{loading ? <i className="skel" style={{ width: 70, display: "inline-block" }} /> : lo != null && hi != null ? (hi - lo < 0.005 ? pct(lo) : `${pct(lo)} to ${pct(hi)}`) : terms.length ? "No offers" : "No market yet"}</span>
                 <span data-l="On offer" className="num">{loading ? "" : usdShort(depth)}</span>

@@ -80,7 +80,7 @@ function View({ address }: { address: Address }) {
       {tab === "loans" && (
         <div className="plist">
           {!pos && !err && <div className="skel" style={{ height: 80, width: "100%" }} />}
-          {pos && loans.length === 0 && <div className="empty"><h3>No loans yet</h3><p>Borrow USDC against a stock token and it shows up here with its repay date.</p><Link className="btn blue" href="/markets">Find a rate</Link></div>}
+          {pos && loans.length === 0 && <div className="empty"><h3>No loans yet</h3><p>Borrow USDC against a stock token and it shows up here with its repay date.</p><Link className="btn blue" href="/">Find a rate</Link></div>}
           {loans.map((p) => (
             <div className="card pos" key={p.marketId}>
               <div><b className="sym">{p.symbol}</b><small>Repay by {p.label}</small></div>
@@ -95,7 +95,7 @@ function View({ address }: { address: Address }) {
       {tab === "lending" && (
         <div className="plist">
           {!pos && !err && <div className="skel" style={{ height: 80, width: "100%" }} />}
-          {pos && lends.length === 0 && <div className="empty"><h3>Nothing lent yet</h3><p>Post a USDC offer at the rate you want. It earns once a borrower takes it.</p><Link className="btn blue" href="/markets">Lend USDC</Link></div>}
+          {pos && lends.length === 0 && <div className="empty"><h3>Nothing lent yet</h3><p>Post a USDC offer at the rate you want. It earns once a borrower takes it.</p><Link className="btn blue" href="/">Lend USDC</Link></div>}
           {lends.map((p) => (
             <div className="card pos" key={p.marketId}>
               <div><b className="sym">{p.symbol}</b><small>{p.maturity > now ? `Pays on ${p.label}` : "Matured"}</small></div>

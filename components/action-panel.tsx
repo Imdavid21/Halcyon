@@ -37,6 +37,10 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
   const [amount, setAmount] = useState("");
   const best = goodApr(live);
   const [rate, setRate] = useState("");
+  const [review, setReview] = useState(false);
+  const donePhase = tx.state.phase === "done";
+  useEffect(() => { if (donePhase) setReview(false); }, [donePhase]);
+  useEffect(() => { setReview(false); }, [side, live?.marketId]);
   useEffect(() => { if (!rate && best != null) setRate(best.toFixed(2)); }, [best, rate]);
 
   const lltv = live?.lltv ?? 0.625;
@@ -89,7 +93,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
   return (
     <div className="panel" id="trade">
       <div className="seg2" role="tablist" aria-label="Action">
-        {(["borrow", "lend"] as Side[]).map((s) => (
+        {(["lend", "borrow"] as Side[]).map((s) => (
           <button key={s} role="tab" aria-selected={side === s} onClick={() => { tx.reset(); onSide(s); }}>
             {side === s && <motion.span layoutId="sidethumb" className="thumb" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
             <span>{s === "borrow" ? "Borrow" : "Lend"}</span>
@@ -97,8 +101,31 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
         ))}
       </div>
 
-      {side === "borrow" ? (
+      {review ? (
+        <div className="review">
+          <h3>{side === "borrow" ? "Review your loan" : "Review your offer"}</h3>
+          {side === "borrow" ? (
+            <>
+              <div className="kv"><span>You lock</span><b>{collNum.toLocaleString(undefined, { maximumFractionDigits: 6 })} {symbol}</b></div>
+              <div className="kv"><span>You get</span><b>{usd(borrowNum)}</b></div>
+              <div className="kv"><span>Fixed rate</span><b>{fill ? `${pct(fill.aprPct)} a year` : "Set at signing"}</b></div>
+              <div className="kv"><span>You repay</span><b>{interest != null ? usd(borrowNum + interest) : usd(borrowNum)}{live ? ` by ${dateLong(live.maturity)}` : ""}</b></div>
+              <div className="kv"><span>Liquidation price</span><b>{liqPrice ? usd(liqPrice) : "None"}</b></div>
+              <p className="muted small">The rate can move slightly if offers change before your transaction lands. It will not go through at more than 0.5% worse.</p>
+            </>
+          ) : (
+            <>
+              <div className="kv"><span>You offer</span><b>{usd(amt)}</b></div>
+              <div className="kv"><span>At</span><b>{pct(rateNum)} a year</b></div>
+              <div className="kv"><span>You earn if fully taken</span><b>{usd(earn)}</b></div>
+              <div className="kv"><span>Paid back</span><b>{live ? dateLong(live.maturity) : ""}</b></div>
+              <p className="muted small">This is a limit order. It fills only when a borrower takes it, and unfilled USDC stays in your wallet.</p>
+            </>
+          )}
+        </div>
+      ) : side === "borrow" ? (
         <>
+          <div className="otype"><span>Market order</span><small>Fills now from the cheapest lender offers</small></div>
           <label className="box">
             <span className="box-top"><span>You lock</span><span className="tok">{symbol}</span></span>
             <input inputMode="decimal" placeholder="0" value={coll} onChange={(e) => setColl(clean(e.target.value))} aria-label={`${symbol} to lock`} />
@@ -137,6 +164,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
         </>
       ) : (
         <>
+          <div className="otype"><span>Limit order</span><small>You name the rate and wait for a borrower</small></div>
           <label className="box">
             <span className="box-top"><span>You lend</span><span className="tok">USDC</span></span>
             <input inputMode="decimal" placeholder="0" value={amount} onChange={(e) => setAmount(clean(e.target.value))} aria-label="USDC to lend" />
@@ -166,9 +194,14 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
           <div className="note warn">Sign in is not switched on for this site yet, so you can look up rates but not trade.</div>
         ) : !w.address ? (
           <Tap className="btn blue wide" onClick={w.login} disabled={!w.ready}>Sign in to {side}</Tap>
+        ) : review ? (
+          <div className="two">
+            <button className="btn quiet" onClick={() => setReview(false)} disabled={working}>Back</button>
+            <Tap className="btn blue" onClick={submit} disabled={!ready || working}>{working ? "Working" : "Confirm"}</Tap>
+          </div>
         ) : (
-          <Tap className="btn blue wide" onClick={submit} disabled={!ready || working}>
-            {working ? "Working" : side === "borrow" ? (borrowNum > 0 ? `Borrow ${usd(borrowNum)}` : "Borrow USDC") : amt > 0 ? `Offer ${usd(amt)}` : "Post lend offer"}
+          <Tap className="btn blue wide" onClick={() => { tx.reset(); setReview(true); }} disabled={!ready}>
+            {side === "borrow" ? "Review loan" : "Review offer"}
           </Tap>
         )}
       </div>
