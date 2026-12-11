@@ -7,7 +7,7 @@ export const metadata = { title: "Risk | Halcyon" };
 export default function Risk() {
   return (
     <Page>
-      <h1 style={{ fontSize: "clamp(32px,5vw,48px)" }}>Risk</h1>
+      <h1 className="page-title">Risk</h1>
       <p className="lede">What can go wrong, and how much room lenders have before it costs them.</p>
 
       <section className="section" style={{ marginTop: 40 }}>

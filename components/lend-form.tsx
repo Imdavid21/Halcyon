@@ -40,7 +40,7 @@ function Form({ address }: { address: Address }) {
   return (
     <div className="split">
       <div>
-        <div className="seg-control" role="group" aria-label="Stock">
+        <div className="chips" role="group" aria-label="Stock">
           {MARKETS.map((m) => (
             <button key={m.symbol} aria-pressed={symbol === m.symbol} onClick={() => setSymbol(m.symbol)}>
               {symbol === m.symbol && <motion.span layoutId="lendthumb" className="thumb" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
@@ -75,9 +75,11 @@ function Form({ address }: { address: Address }) {
         <div className="kv"><span>Annualized</span><b>{feeNum > 0 ? `${((feeNum / 10_000) * (365 / 3) * 100).toFixed(1)}%` : "None"}</b></div>
         <div className="kv"><span>Your risk</span><b>A weekend drop beyond the 27.3% buffer</b></div>
         <div className="kv"><span>Offer expires</span><b>Friday 8:00 PM ET</b></div>
-        <Tap className="btn" onClick={submit} disabled={!ready || tx.state.phase === "working"}>
+        <div className="stick">
+        <Tap className="btn blue wide" onClick={submit} disabled={!ready || tx.state.phase === "working"}>
           {tx.state.phase === "working" ? "Working" : "Post offer"}
         </Tap>
+        </div>
         <p className="muted small" style={{ margin: "14px 0 0" }}>Unfilled USDC stays in your wallet. You get your USDC back at maturity if the borrower repays, or from the sale of their stock if not.</p>
       </div>
     </div>

@@ -4,7 +4,7 @@ export const metadata = { title: "Lend | Halcyon" };
 export default function Lend() {
   return (
     <Page>
-      <h1 style={{ fontSize: "clamp(32px,5vw,48px)" }}>Lend USDC</h1>
+      <h1 className="page-title">Lend USDC</h1>
       <p className="lede">Name the weekend fee you want. Borrowers pick the lowest offers first.</p>
       <LendForm />
     </Page>

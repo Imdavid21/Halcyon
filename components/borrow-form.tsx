@@ -57,7 +57,7 @@ function Form({ address }: { address: Address }) {
   return (
     <div className="split">
       <div>
-        <div className="seg-control" role="group" aria-label="Stock">
+        <div className="chips" role="group" aria-label="Stock">
           {MARKETS.map((m) => (
             <button key={m.symbol} aria-pressed={symbol === m.symbol} onClick={() => setSymbol(m.symbol)}>
               {symbol === m.symbol && <motion.span layoutId="stockthumb" className="thumb" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
@@ -90,12 +90,15 @@ function Form({ address }: { address: Address }) {
         <h3>Your weekend loan</h3>
         <div className="kv"><span>Fixed fee</span><b>{fee != null ? <><Num value={fee} decimals={1} suffix=" bps" />{feeUsd != null && borrowNum > 0 ? `, $${feeUsd.toFixed(2)}` : ""}</> : "No offers"}</b></div>
         <div className="kv"><span>Loan to value</span><b><Num value={ltv * 100} decimals={1} suffix="%" /> of {(cfg.maxLtv * 100).toFixed(0)}%</b></div>
+        <div className="gauge" aria-hidden="true"><motion.i animate={{ scaleX: Math.min(1, ltv / cfg.maxLtv), backgroundColor: ltv / cfg.maxLtv > 0.9 ? "#ff6b6b" : ltv / cfg.maxLtv > 0.7 ? "#ffb547" : "#3ddc97" }} initial={{ scaleX: 0 }} transition={{ type: "spring", stiffness: 160, damping: 22 }} style={{ width: "100%" }} /></div>
         <div className="kv"><span>Drop before lender loss</span><b>{(breakevenDrop(cfg.maxLtv, 0.03) * 100).toFixed(1)}%</b></div>
         <div className="kv"><span>Repay by</span><b>{live ? new Date(live.maturity * 1000).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET" : "Monday 9:35 AM ET"}</b></div>
         <div className="kv"><span>Your USDC</span><b>{usdc ? `$${usdc.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "Reading"}</b></div>
-        <Tap className="btn" onClick={submit} disabled={!ready || tx.state.phase === "working"}>
+        <div className="stick">
+        <Tap className="btn blue wide" onClick={submit} disabled={!ready || tx.state.phase === "working"}>
           {tx.state.phase === "working" ? "Working" : "Borrow USDC"}
         </Tap>
+        </div>
         <p className="muted small" style={{ margin: "14px 0 0" }}>Collateral is locked until you repay. If you do not repay by maturity, it can be sold after Monday's open.</p>
       </div>
     </div>

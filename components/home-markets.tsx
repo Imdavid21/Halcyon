@@ -15,10 +15,10 @@ export function HomeMarkets() {
           const live = markets.find((x) => x.symbol === m.symbol);
           return (
             <Item key={m.symbol}>
-              <div className="item" style={{ gridTemplateColumns: "1.2fr 1fr 1fr 1fr auto" }}>
+              <div className="item">
                 <div><span className="sym">{m.symbol}</span><small>{m.name}</small></div>
                 <div>
-                  {live?.bestBidFeeBps != null && !Number.isNaN(live.bestBidFeeBps) ? <b><Num value={live.bestBidFeeBps} decimals={1} suffix=" bps" /></b> : <span className="muted">{loading ? "Loading" : "No offers"}</span>}
+                  {live?.bestBidFeeBps != null && !Number.isNaN(live.bestBidFeeBps) ? <b><Num value={live.bestBidFeeBps} decimals={1} suffix=" bps" /></b> : (loading ? <div className="skel" /> : <span className="muted">No offers</span>)}
                   <small>Best fee</small>
                 </div>
                 <div><b>{(m.maxLtv * 100).toFixed(0)}%</b><small>Max loan to value</small></div>

@@ -28,10 +28,10 @@ export function MarketsTable() {
           const px = prices[m.symbol];
           return (
             <Item key={m.symbol}>
-              <div className="item" style={{ gridTemplateColumns: "1.1fr 1fr 1fr 1fr 1.2fr" }}>
+              <div className="item">
                 <div><span className="sym">{m.symbol}</span><small>{m.name}</small></div>
-                <div>{px ? <><b><Num value={px.price} decimals={2} prefix="$" /></b><small>{ageText(px.age)}</small></> : <span className="muted">Feed unreadable</span>}</div>
-                <div>{live?.bestBidFeeBps != null && !Number.isNaN(live.bestBidFeeBps) ? <><b><Num value={live.bestBidFeeBps} decimals={1} suffix=" bps" /></b><small>Best borrower fee</small></> : <span className="muted">No offers</span>}</div>
+                <div>{px ? <><b><Num value={px.price} decimals={2} prefix="$" /></b><small>{ageText(px.age)}</small></> : (px === undefined ? <div className="skel" /> : <span className="muted">Feed unreadable</span>)}</div>
+                <div>{live?.bestBidFeeBps != null && !Number.isNaN(live.bestBidFeeBps) ? <><b><Num value={live.bestBidFeeBps} decimals={1} suffix=" bps" /></b><small>Best borrower fee</small></> : (loading ? <div className="skel" /> : <span className="muted">No offers</span>)}</div>
                 <div>{live ? <><b><Num value={live.bidDepthUsdc} prefix="$" /></b><small>Offered</small></> : <span className="muted">No market</span>}</div>
                 <div>{live ? <><b>{(live.lltv * 100).toFixed(0)}% market limit</b><small>Matures {new Date(live.maturity * 1000).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" })} ET, {short(live.marketId)}</small></> : <><b>{(m.maxLtv * 100).toFixed(0)}% planned limit</b><small>{short(m.token)}</small></>}</div>
               </div>

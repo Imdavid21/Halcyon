@@ -12,7 +12,7 @@ function View({ address }: { address: Address }) {
       <h2>Wallet</h2>
       <Stagger className="list">
         <Item>
-          <div className="item" style={{ gridTemplateColumns: "1.2fr 1fr 1fr" }}>
+          <div className="item">
             <div><span className="sym">USDC</span><small>Base</small></div>
             <div>{usdc ? <b><Num value={usdc.value} decimals={2} prefix="$" /></b> : <span className="muted">Reading</span>}</div>
             <div />
@@ -20,7 +20,7 @@ function View({ address }: { address: Address }) {
         </Item>
         {stocks.map((s) => (
           <Item key={s.symbol}>
-            <div className="item" style={{ gridTemplateColumns: "1.2fr 1fr 1fr" }}>
+            <div className="item">
               <div><span className="sym">{s.symbol}</span><small>{s.price ? `$${s.price.toFixed(2)} per token` : "Price unreadable"}</small></div>
               <div><b><Num value={s.value} decimals={4} /></b><small>Tokens</small></div>
               <div>{s.price ? <b><Num value={s.value * s.price} decimals={2} prefix="$" /></b> : null}<small>Value</small></div>
