@@ -26,10 +26,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <Fx />
             <Nav />
-            {children}
+            <main>{children}</main>
             <footer>
-              <span className="brand"><Mark size={20} />Halcyon</span>
-              <span className="flinks"><Link href="/">Markets</Link><Link href="/positions">Portfolio</Link><Link href="/about">Guide</Link><Link href="/risk">Risk</Link></span>
+              <div className="foot-l">
+                <span className="brand"><Mark size={20} />Halcyon</span>
+                <p>Fixed rate USDC loans against stock tokens on Base.</p>
+              </div>
+              <nav className="flinks" aria-label="Footer"><Link href="/">Markets</Link><Link href="/positions">Portfolio</Link><Link href="/about">Guide</Link></nav>
             </footer>
           </div>
         </WalletProvider>

@@ -24,14 +24,15 @@ import { useState } from "react";
 const failed = (set: (b: boolean) => void) => (el: HTMLImageElement | null) => { if (el && el.complete && el.naturalWidth === 0) set(true); };
 
 const cdn = (symbol: string) => `https://cdn.morpho.org/assets/logos/${symbol.toLowerCase()}.svg`;
-/** An asset thumbnail: our own tile, with the token's logo from the Morpho asset list on top when it loads. */
+/** An asset thumbnail: the token's logo from the Morpho asset list, or our own tile until it loads or if it never does. */
 export function Mono({ symbol, big = false }: { symbol: string; big?: boolean }) {
-  const [bad, setBad] = useState(false);
+  const [state, setState] = useState<"wait" | "ok" | "bad">("wait");
   const size = big ? 48 : 40;
+  const check = (el: HTMLImageElement | null) => { if (el && el.complete) setState(el.naturalWidth === 0 ? "bad" : "ok"); };
   return (
-    <span className={big ? "thumb big" : "thumb"} style={{ backgroundImage: `url(/thumbs/${symbol}-icon.svg)` }} aria-hidden="true">
+    <span className={`athumb${big ? " big" : ""}${state === "ok" ? " logo" : ""}`} style={state === "ok" ? undefined : { backgroundImage: `url(/thumbs/${symbol}-icon.svg)` }} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {!bad && <img src={cdn(symbol)} width={size} height={size} alt="" ref={failed(setBad)} onError={() => setBad(true)} />}
+      {state !== "bad" && <img src={cdn(symbol)} width={size} height={size} alt="" ref={check} onLoad={() => setState("ok")} onError={() => setState("bad")} style={state === "ok" ? undefined : { opacity: 0 }} />}
     </span>
   );
 }

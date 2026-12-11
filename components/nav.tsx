@@ -18,7 +18,6 @@ const TABS = [
   { href: "/", label: "Markets", icon: I.markets },
   { href: "/positions", label: "Portfolio", icon: I.positions },
   { href: "/about", label: "Guide", icon: <><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z" /><path d="M9 9h5m-5 4h5" /></> },
-  { href: "/risk", label: "Risk", icon: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M12 9v4m0 3h.01" /></> },
 ];
 const DESK = TABS.map((t) => ({ href: t.href, label: t.label }));
 
@@ -47,7 +46,7 @@ export function Nav() {
           ))}
         </div>
         {w.address ? (
-          <button className="btn quiet small" onClick={w.logout} title="Sign out">{short(w.address)}</button>
+          <button className="btn quiet small" onClick={w.logout} title={w.via === "wallet" ? "Disconnect wallet" : "Sign out"}>{short(w.address)}</button>
         ) : (
           <button className="btn blue small" onClick={() => { buzz(); w.login(); }} disabled={!w.configured || !w.ready} title={w.configured ? undefined : "Sign in is unavailable right now"}>Sign in</button>
         )}

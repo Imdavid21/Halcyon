@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import type { Address, Hex } from "viem";
 import { formatUnits } from "viem";
-import { Gate } from "./gate";
+import { Mono } from "./fx";
+import { Meter } from "./ascii";
 import { Num } from "./motion";
 import { useBalances } from "./useBalances";
 import { useMarkets, termLabel } from "./markets-data";
@@ -83,7 +84,7 @@ function View({ address }: { address: Address }) {
           {pos && loans.length === 0 && <div className="empty"><h3>No loans yet</h3><p>Borrow USDC against a stock token and it shows up here with its repay date.</p><Link className="btn blue" href="/">Find a rate</Link></div>}
           {loans.map((p) => (
             <div className="card pos" key={p.marketId}>
-              <div><b className="sym">{p.symbol}</b><small>Repay by {p.label}</small></div>
+              <div className="pos-n"><Mono symbol={p.symbol} /><span><b className="sym">{p.symbol}</b><small>Repay by {p.label}</small></span></div>
               <div><b className="num">{usd(u6(p.debt))}</b><small>Owed</small></div>
               <div><b className="num">{Number(formatUnits(p.locked, dec(p.symbol))).toLocaleString(undefined, { maximumFractionDigits: 4 })}</b><small>{p.symbol} locked</small></div>
               <button className="btn quiet" disabled={busy || p.debt === 0n} onClick={() => act((wc, step) => repayAll({ walletClient: wc, account: address, marketId: p.marketId, collateralIndex: p.collateralIndex, debt: p.debt, onStep: step }))}>Repay and unlock</button>
@@ -98,7 +99,7 @@ function View({ address }: { address: Address }) {
           {pos && lends.length === 0 && <div className="empty"><h3>Nothing lent yet</h3><p>Post a USDC offer at the rate you want. It earns once a borrower takes it.</p><Link className="btn blue" href="/">Lend USDC</Link></div>}
           {lends.map((p) => (
             <div className="card pos" key={p.marketId}>
-              <div><b className="sym">{p.symbol}</b><small>{p.maturity > now ? `Pays on ${p.label}` : "Matured"}</small></div>
+              <div className="pos-n"><Mono symbol={p.symbol} /><span><b className="sym">{p.symbol}</b><small>{p.maturity > now ? `Pays on ${p.label}` : "Matured"}</small></span></div>
               <div><b className="num">{usd(u6(p.credit))}</b><small>Due to you</small></div>
               <div />
               {p.maturity > now
@@ -116,7 +117,7 @@ function View({ address }: { address: Address }) {
           <div className="card pos"><div><b className="sym">USDC</b><small>Base</small></div><div><b>{usdc ? <Num value={usdc.value} decimals={2} prefix="$" /> : "..."}</b><small>Balance</small></div><div /><div /></div>
           {stocks.map((s) => (
             <div className="card pos" key={s.symbol}>
-              <div><b className="sym">{s.symbol}</b><small>{s.price ? `${usd(s.price)} per token` : "Price unavailable"}</small></div>
+              <div className="pos-n"><Mono symbol={s.symbol} /><span><b className="sym">{s.symbol}</b><small>{s.price ? `${usd(s.price)} per token` : "Price unavailable"}</small></span></div>
               <div><b><Num value={s.value} decimals={4} /></b><small>Tokens</small></div>
               <div>{s.price ? <><b><Num value={s.value * s.price} decimals={2} prefix="$" /></b><small>Value</small></> : null}</div>
               <Link className="btn quiet" href={`/markets/${s.symbol}?side=borrow`}>Borrow</Link>
@@ -128,6 +129,43 @@ function View({ address }: { address: Address }) {
   );
 }
 
+const ROWS = [["NVDAc", 0.44], ["AAPLc", 0.28], ["METAc", 0.36]] as const;
+
+/** Signed out: the same page shape with nothing in it, and one clear way in. */
+function SignedOut() {
+  const w = useWallet();
+  return (
+    <div className="pf-out">
+      <div className="pf-cta">
+        <h2>See your loans in one place</h2>
+        <p>Sign in with your own crypto wallet, or with email or Google. If you do not have a wallet, one is created for you on Base.</p>
+        <div className="row">
+          {w.configured
+            ? <button className="btn blue" onClick={w.login} disabled={!w.ready}>Sign in</button>
+            : <span className="muted small">Sign in is unavailable right now.</span>}
+          <Link className="btn" href="/">Browse markets</Link>
+        </div>
+      </div>
+      <div className="pf-ghost" aria-hidden="true">
+        <div className="tiles three">
+          <div className="tile"><span>You owe</span><b className="num">$0.00</b><small>across 0 loans</small></div>
+          <div className="tile"><span>You lent</span><b className="num">$0.00</b><small>paid back at maturity</small></div>
+          <div className="tile"><span>USDC in wallet</span><b className="num">$0.00</b><small>on Base</small></div>
+        </div>
+        {ROWS.map(([sym, v]) => (
+          <div className="card pos" key={sym}>
+            <div className="pos-n"><Mono symbol={sym} /><span><b className="sym">{sym}</b><small>Repay date</small></span></div>
+            <div><Meter value={v} max={0.625} cap={0.5} width={18} /></div>
+            <div><b className="num">$0.00</b><small>Owed</small></div>
+            <span className="btn quiet">Repay</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PositionsView() {
-  return <Gate>{(a) => <View address={a} />}</Gate>;
+  const w = useWallet();
+  return w.address ? <View address={w.address} /> : <SignedOut />;
 }

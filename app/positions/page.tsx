@@ -5,7 +5,6 @@ export default function Positions() {
   return (
     <Page>
       <h1 className="page-title">Portfolio</h1>
-      <p className="lede">What you owe, what you are owed, and what is in your wallet.</p>
       <PositionsView />
     </Page>
   );
