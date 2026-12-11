@@ -4,6 +4,27 @@ import { useCallback, useState } from "react";
 
 export type TxState = { phase: "idle" } | { phase: "working"; step: string } | { phase: "done"; hash: string } | { phase: "error"; message: string };
 
+const RULES: Record<string, string> = {
+  min_duration: "The offer has to stay open longer. Pick a later repay date.",
+  maturity: "This repay date is too close to take new offers. Pick a later one.",
+  tick_spacing: "That rate is not on the market's price steps. Change the rate slightly and try again.",
+  min_tick: "That rate is too high for this market. Ask for less.",
+  max_tick: "That rate is too low for this market. Ask for more.",
+  duplicate_offer_hash: "You already have this exact offer open.",
+};
+/** Turn a Morpho offer rejection into a sentence a person can act on. */
+function explain(e: unknown): string | null {
+  const issues = (e as { issues?: { rule?: string; details?: { type?: string; minAssets?: bigint | string } }[] })?.issues;
+  if (!Array.isArray(issues) || issues.length === 0) return null;
+  return issues.map((i) => {
+    if (i.details?.type === "minOfferAssetsUsd" && i.details.minAssets != null) {
+      const min = Number(i.details.minAssets) / 1e6;
+      return `Offers on this market must be at least $${min.toLocaleString("en-US", { maximumFractionDigits: 2 })}.`;
+    }
+    return RULES[i.rule ?? ""] ?? `Morpho did not accept the offer (${String(i.rule ?? "unknown reason").replace(/_/g, " ")}).`;
+  }).join(" ");
+}
+
 export function useTx() {
   const [state, setState] = useState<TxState>({ phase: "idle" });
   const run = useCallback(async (fn: (step: (s: string) => void) => Promise<string>) => {
@@ -13,7 +34,7 @@ export function useTx() {
       setState({ phase: "done", hash });
     } catch (e) {
       const raw = e instanceof Error ? e.message : String(e);
-      setState({ phase: "error", message: raw.split("\n")[0].slice(0, 220) });
+      setState({ phase: "error", message: explain(e) ?? raw.split("\n")[0].slice(0, 220) });
     }
   }, []);
   return { state, run, reset: () => setState({ phase: "idle" }) };
