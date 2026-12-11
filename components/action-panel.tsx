@@ -161,7 +161,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
         </>
       )}
 
-      <div className="cta">
+      <div className={w.configured ? "cta" : "cta still"}>
         {!w.configured ? (
           <div className="note warn">Sign in is not switched on for this site yet, so you can look up rates but not trade.</div>
         ) : !w.address ? (

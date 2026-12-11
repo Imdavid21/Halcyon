@@ -297,3 +297,5 @@ a { text-underline-offset: 3px; }
   .seg2.wide { max-width: 420px; }
 }
 @media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
+.cta.still { position: static; }
+@media (min-width: 820px) { .mside { max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: none; border-radius: 26px; } }
