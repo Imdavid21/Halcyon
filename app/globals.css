@@ -388,10 +388,10 @@ footer .flinks { display: flex; gap: 22px; } footer .flinks a { text-decoration:
 .meter .ok { color: var(--teal); } .meter .warn { color: var(--amber); } .meter .bad { color: var(--red); } .meter .off { color: #2A3144; }
 .healthline { padding: 4px 4px 2px; overflow: hidden; }
 .healthline .meter { font-size: 15px; }
-.book-h, .book-r { grid-template-columns: 56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 112px; }
+.book-h, .book-r { grid-template-columns: 64px minmax(0,1fr) minmax(0,1fr) 112px; gap: 14px; }
 .book-h span:last-child, .book-r > span:last-child { text-align: right; }
 .book-r span:first-of-type { color: var(--teal); }
 @media (max-width: 560px) {
-  .book-h, .book-r { grid-template-columns: .8fr 1fr 1fr 1fr; }
+  .book-h, .book-r { grid-template-columns: 64px 1fr 1fr; }
   .book-h span:last-child, .book-r > span:last-child { display: none; }
 }

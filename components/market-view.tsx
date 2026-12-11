@@ -124,13 +124,13 @@ export function MarketView({ symbol }: { symbol: string }) {
             <h2>Lender offers</h2>
             {rows.length > 0 ? (
               <div className="book">
-                <div className="book-h"><span>Rate</span><span>Price</span><span>USDC</span><span>Total</span><span>Depth</span></div>
+                <div className="book-h"><span>Rate</span><span>USDC</span><span>Total</span><span>Depth</span></div>
                 {rows.map((b, i) => (
                   <div className="book-r" key={i}>
-                    <span className="num">{pct(b.aprPct, 1)}</span><span className="num">{(1 / (1 + b.feeBps / 10_000)).toFixed(5)}</span><span className="num">{b.usdc.toFixed(2)}</span><span className="num">{b.total.toFixed(2)}</span><span><Meter value={b.total} max={run} width={10} /></span>
+                    <span className="num">{pct(b.aprPct, 1)}</span><span className="num">{b.usdc.toFixed(2)}</span><span className="num">{b.total.toFixed(2)}</span><span><Meter value={b.total} max={run} width={10} /></span>
                   </div>
                 ))}
-                <p className="muted small" style={{ margin: "10px 0 0" }}>Price is what one USDC due at the repay date costs today. Borrowers are filled from the top.</p>
+                <p className="muted small" style={{ margin: "10px 0 0" }}>Borrowers are filled from the top. Depth shows how much USDC is available up to that rate.</p>
               </div>
             ) : <p className="muted small" style={{ margin: 0 }}>{loading ? "Loading offers" : "No offers on this date yet. The first lender sets the rate."}</p>}
           </section>
