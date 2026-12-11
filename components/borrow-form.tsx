@@ -6,7 +6,7 @@ import { parseUnits, type Address, type Hex } from "viem";
 import { Gate } from "./gate";
 import { Num, Tap } from "./motion";
 import { TxStatus, useTx } from "./tx";
-import { useMarkets } from "./markets-data";
+import { useMarkets, pickMarket, termLabel } from "./markets-data";
 import { useBalances } from "./useBalances";
 import { useWallet } from "../lib/wallet";
 import { MARKETS } from "../lib/markets";
@@ -24,7 +24,9 @@ function Form({ address }: { address: Address }) {
   const tx = useTx();
 
   const cfg = MARKETS.find((m) => m.symbol === symbol)!;
-  const live = markets.find((m) => m.symbol === symbol);
+  const [term, setTerm] = useState<number | undefined>(params.get("term") ? Number(params.get("term")) : undefined);
+  const terms = markets.filter((m) => m.symbol === symbol);
+  const live = pickMarket(markets, symbol, term);
   const bal = stocks.find((s) => s.symbol === symbol);
   const collNum = Number(coll) || 0;
   const borrowNum = Number(borrow) || 0;
@@ -65,6 +67,16 @@ function Form({ address }: { address: Address }) {
             </button>
           ))}
         </div>
+        {terms.length > 1 && (
+          <div className="chips" role="group" aria-label="Term" style={{ marginTop: 12 }}>
+            {terms.map((t) => (
+              <button key={t.marketId} aria-pressed={live?.marketId === t.marketId} onClick={() => setTerm(t.maturity)}>
+                {live?.marketId === t.marketId && <motion.span layoutId="borrowterm" className="thumb" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
+                <span>{termLabel(t)}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="field">
           <label htmlFor="coll">Stock to lock</label>
           <div className="input">
@@ -90,7 +102,7 @@ function Form({ address }: { address: Address }) {
         <h3>Your weekend loan</h3>
         <div className="kv"><span>Fixed fee</span><b>{fee != null ? <><Num value={fee} decimals={1} suffix=" bps" />{feeUsd != null && borrowNum > 0 ? `, $${feeUsd.toFixed(2)}` : ""}</> : "No offers"}</b></div>
         <div className="kv"><span>Loan to value</span><b><Num value={ltv * 100} decimals={1} suffix="%" /> of {(cfg.maxLtv * 100).toFixed(0)}%</b></div>
-        <div className="gauge" aria-hidden="true"><motion.i animate={{ scaleX: Math.min(1, ltv / cfg.maxLtv), backgroundColor: ltv / cfg.maxLtv > 0.9 ? "#ff6b6b" : ltv / cfg.maxLtv > 0.7 ? "#ffb547" : "#3ddc97" }} initial={{ scaleX: 0 }} transition={{ type: "spring", stiffness: 160, damping: 22 }} style={{ width: "100%" }} /></div>
+        <div className="gauge" aria-hidden="true"><motion.i animate={{ scaleX: Math.min(1, ltv / cfg.maxLtv), backgroundColor: ltv / cfg.maxLtv > 0.9 ? "#d93a41" : ltv / cfg.maxLtv > 0.7 ? "#d98a00" : "#0f9d63" }} initial={{ scaleX: 0 }} transition={{ type: "spring", stiffness: 160, damping: 22 }} style={{ width: "100%" }} /></div>
         <div className="kv"><span>Drop before lender loss</span><b>{(breakevenDrop(cfg.maxLtv, 0.03) * 100).toFixed(1)}%</b></div>
         <div className="kv"><span>Repay by</span><b>{live ? new Date(live.maturity * 1000).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET" : "Monday 9:35 AM ET"}</b></div>
         <div className="kv"><span>Your USDC</span><b>{usdc ? `$${usdc.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "Reading"}</b></div>

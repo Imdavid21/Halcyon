@@ -24,3 +24,13 @@ export function useMarkets(): MarketsState {
   }, []);
   return s;
 }
+
+/** Pick a market for a stock: the given maturity, else the nearest weekend market, else the nearest one. */
+export function pickMarket(markets: LiveMarket[], symbol: string, maturity?: number): LiveMarket | undefined {
+  const mine = markets.filter((m) => m.symbol === symbol);
+  if (maturity) { const hit = mine.find((m) => m.maturity === maturity); if (hit) return hit; }
+  return mine.find((m) => m.weekend) ?? mine[0];
+}
+
+export const termLabel = (m: LiveMarket) =>
+  m.weekend ? "This weekend" : new Date(m.maturity * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });

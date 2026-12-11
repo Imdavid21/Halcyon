@@ -16,4 +16,4 @@ export function weekendInterest(apr: number, hours = 49): number {
   return (apr * hours) / (365 * 24);
 }
 
-export const MVP_MAX_LTV: Record<string, number> = { NVDAc: 0.7, AAPLc: 0.7, GOOGLc: 0.7 };
+export const MVP_MAX_LTV: Record<string, number> = { NVDAc: 0.6, AAPLc: 0.6, GOOGLc: 0.6 };

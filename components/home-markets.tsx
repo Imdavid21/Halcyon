@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMarkets } from "./markets-data";
+import { useMarkets, pickMarket } from "./markets-data";
 import { MARKETS } from "../lib/markets";
 import { Stagger, Item, Num } from "./motion";
 import { breakevenDrop } from "../lib/ltv";
@@ -12,7 +12,7 @@ export function HomeMarkets() {
       {error && <div className="note warn" style={{ marginBottom: 16 }}>Live offers could not be loaded: {error}. Risk limits below still apply.</div>}
       <Stagger className="list">
         {MARKETS.map((m) => {
-          const live = markets.find((x) => x.symbol === m.symbol);
+          const live = pickMarket(markets, m.symbol);
           return (
             <Item key={m.symbol}>
               <div className="item">

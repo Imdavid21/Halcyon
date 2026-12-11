@@ -1,6 +1,7 @@
 import { MidnightApi } from "@morpho-org/morpho-sdk/midnight-api";
 import type { Address } from "viem";
 import { MARKETS } from "./markets";
+import { etParts } from "./schedule";
 
 export const BASE_ID = 8453;
 const WAD = 10n ** 18n;
@@ -15,6 +16,9 @@ export interface LiveMarket {
   bestAskFeeBps: number | null;
   bidDepthUsdc: number;
   bidTick: number | null;
+  weekend: boolean; // matures Monday morning ET
+  days: number;
+  aprPct: number | null; // best bid fee annualized
 }
 
 /** Price p of one unit (pays 1 loan token at maturity). Fee to a borrower = 1/p - 1, in basis points. */
@@ -24,7 +28,7 @@ export function priceToFeeBps(priceWad: string): number {
   return (1 / p - 1) * 10_000;
 }
 
-/** Books for the three stock tokens, nearest future maturity per token. Returns [] on any API failure. */
+/** Every open maturity for the stock tokens, nearest first per token. Returns [] on any API failure. */
 export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: LiveMarket[]; error?: string }> {
   try {
     const res = await MidnightApi.fetchBooks({
@@ -38,22 +42,29 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
       const books = res.data
         .filter((b) => b.maturity > now && b.collaterals.some((c) => c.token.toLowerCase() === m.token.toLowerCase()))
         .sort((a, b) => a.maturity - b.maturity);
-      const b = books[0];
-      if (!b) continue;
-      const col = b.collaterals.find((c) => c.token.toLowerCase() === m.token.toLowerCase())!;
-      const bid = b.bids[0];
-      const ask = b.asks[0];
-      out.push({
-        symbol: m.symbol,
-        marketId: b.marketId,
-        maturity: b.maturity,
-        collateralIndex: b.collaterals.findIndex((c) => c.token.toLowerCase() === m.token.toLowerCase()),
-        lltv: Number((BigInt(col.lltv) * 10000n) / WAD) / 10000,
-        bestBidFeeBps: bid ? priceToFeeBps(bid.price) : null,
-        bestAskFeeBps: ask ? priceToFeeBps(ask.price) : null,
-        bidDepthUsdc: b.bids.reduce((s, l) => s + Number(l.assets) / 1e6, 0),
-        bidTick: bid ? bid.tick : null,
-      });
+      for (const b of books) {
+        const idx = b.collaterals.findIndex((c) => c.token.toLowerCase() === m.token.toLowerCase());
+        const col = b.collaterals[idx];
+        const bid = b.bids[0];
+        const ask = b.asks[0];
+        const days = (b.maturity - now) / 86400;
+        const p = etParts(new Date(b.maturity * 1000));
+        const fee = bid ? priceToFeeBps(bid.price) : null;
+        out.push({
+          symbol: m.symbol,
+          marketId: b.marketId,
+          maturity: b.maturity,
+          collateralIndex: idx,
+          lltv: Number((BigInt(col.lltv) * 10000n) / WAD) / 10000,
+          bestBidFeeBps: fee,
+          bestAskFeeBps: ask ? priceToFeeBps(ask.price) : null,
+          bidDepthUsdc: b.bids.reduce((s2, l) => s2 + Number(l.assets) / 1e6, 0),
+          bidTick: bid ? bid.tick : null,
+          weekend: p.dow === 1 && p.h < 12,
+          days,
+          aprPct: fee != null && !Number.isNaN(fee) && days > 0 ? (fee / 10_000) * (365 / days) * 100 : null,
+        });
+      }
     }
     return { markets: out };
   } catch (e) {
