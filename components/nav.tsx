@@ -15,11 +15,10 @@ const I = {
 const TABS = [
   { href: "/", label: "Home", icon: I.home },
   { href: "/markets", label: "Markets", icon: I.markets },
-  { href: "/borrow", label: "Borrow", icon: I.borrow },
-  { href: "/lend", label: "Lend", icon: I.lend },
-  { href: "/positions", label: "Wallet", icon: I.positions },
+  { href: "/positions", label: "Portfolio", icon: I.positions },
+  { href: "/risk", label: "Risk", icon: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M12 9v4m0 3h.01" /></> },
 ];
-const DESK = [...TABS.map((t) => ({ href: t.href, label: t.label === "Wallet" ? "Positions" : t.label })), { href: "/risk", label: "Risk" }];
+const DESK = TABS.map((t) => ({ href: t.href, label: t.label }));
 
 const buzz = () => { try { navigator.vibrate?.(6); } catch { /* unsupported */ } };
 

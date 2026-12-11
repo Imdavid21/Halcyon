@@ -11,7 +11,7 @@ export function useBalances(address?: Address) {
   const [stocks, setStocks] = useState<Bal[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    if (!address) return;
+    if (!address) { setUsdc(null); setStocks([]); return; }
     let off = false;
     (async () => {
       try {
@@ -19,7 +19,7 @@ export function useBalances(address?: Address) {
         const rows = await Promise.all(MARKETS.map(async (m) => {
           const b = await tokenBalance(m.token as Address, address);
           let price: number | null = null, feedAge: number | null = null;
-          try { const f = await feedPrice(m.feed as Address); price = f.price; feedAge = Math.floor(Date.now() / 1000) - f.updatedAt; } catch { /* feed unreadable */ }
+          try { if (!m.feed) throw new Error("no feed"); const f = await feedPrice(m.feed as Address); price = f.price; feedAge = Math.floor(Date.now() / 1000) - f.updatedAt; } catch { /* feed unreadable */ }
           return { symbol: m.symbol, token: m.token as Address, value: b.value, raw: b.raw, decimals: b.decimals, price, feedAge };
         }));
         if (!off) { setUsdc({ value: u.value, raw: u.raw }); setStocks(rows); setError(null); }

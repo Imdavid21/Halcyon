@@ -7,8 +7,8 @@ import { MidnightApi } from "@morpho-org/morpho-sdk/midnight-api";
 export async function readPosition(walletClient: WalletClient, account: Address, marketId: Hex) {
   const client = walletClient.extend(publicActions).extend(morphoViemExtension());
   const pos = await client.morpho.midnight(base.id).getPositionData({ marketId, accountAddress: account });
-  const p = pos as unknown as { credit: bigint; debt: bigint };
-  return { credit: BigInt(p.credit), debt: BigInt(p.debt) };
+  const p = pos as unknown as { credit: bigint; debt: bigint; collateral?: readonly bigint[] };
+  return { credit: BigInt(p.credit), debt: BigInt(p.debt), collateral: (p.collateral ?? []).map((c) => BigInt(c)) };
 }
 
 export interface ExitArgs {

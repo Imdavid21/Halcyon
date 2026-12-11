@@ -3,9 +3,10 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 const QA = [
-  ["What happens if I do not repay?", "After Monday's regular session opens and the price feed has two fresh updates, your locked stock can be sold to cover the loan. Before that, nothing is sold."],
-  ["Why weekends?", "US stock prices stop updating from Friday evening to Sunday evening. Other lending apps keep liquidating against that frozen price. Halcyon waits for a real price."],
-  ["Who sets the fee?", "Lenders. They post a fixed fee per stock before the Friday feed stop and borrowers take the lowest one. The fee is fixed when you sign."],
+  ["What does fixed mean here?", "The rate is locked when you sign and does not move until the repay date. You are shown the interest in dollars before you confirm."],
+  ["Can I be liquidated?", "Yes. If your loan grows past 62.5% of your collateral's value, anyone can sell that collateral to repay lenders, at any hour, and you pay a penalty. Halcyon caps new loans at 50% to leave room, and shows your liquidation price before you borrow."],
+  ["Where does the money come from?", "Other people. Lenders post USDC offers on Morpho's fixed rate markets and Halcyon fills your loan from the cheapest ones."],
+  ["Can I get out of a loan I made early?", "Usually. Portfolio lets a lender sell a loan to the best open bid before the repay date, at whatever discount the market gives."],
   ["Can I use it from the US?", "No. Coinbase stock tokens are for eligible holders outside the United States, and this site blocks US traffic."],
 ];
 

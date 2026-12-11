@@ -1,13 +1,8 @@
-import { Suspense } from "react";
-import { Page } from "../../components/motion";
-import { BorrowForm } from "../../components/borrow-form";
-export const metadata = { title: "Borrow | Halcyon" };
-export default function Borrow() {
-  return (
-    <Page>
-      <h1 className="page-title">Borrow USDC</h1>
-      <p className="lede">Lock a stock token, take the best fixed fee, and repay on Monday.</p>
-      <Suspense><BorrowForm /></Suspense>
-    </Page>
-  );
+import { redirect } from "next/navigation";
+import { MARKETS } from "../../lib/markets";
+
+export default async function Go({ searchParams }: { searchParams: Promise<{ stock?: string; term?: string }> }) {
+  const q = await searchParams;
+  const symbol = MARKETS.some((m) => m.symbol === q.stock) ? q.stock : MARKETS[0].symbol;
+  redirect(`/markets/${symbol}?side=borrow${q.term ? `&term=${Number(q.term) || ""}` : ""}`);
 }

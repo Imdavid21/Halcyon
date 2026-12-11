@@ -19,6 +19,25 @@ export interface LiveMarket {
   weekend: boolean; // matures Monday morning ET
   days: number;
   aprPct: number | null; // best bid fee annualized
+  oracle: string; // Morpho oracle for this collateral
+  bids: OfferLevel[]; // lender offers, cheapest for a borrower first
+}
+export interface OfferLevel { feeBps: number; aprPct: number; usdc: number }
+
+/** The books call, retried with smaller pages because the API rejects limits it does not like. */
+async function fetchBooksSafe(tokens: Address[]) {
+  let last: unknown;
+  for (const limit of [100, 50, undefined]) {
+    try {
+      return await MidnightApi.fetchBooks({ chainIds: [BASE_ID], collateralTokens: tokens, ...(limit ? { limit } : {}) });
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+function describe(e: unknown): string {
+  if (!(e instanceof Error)) return "Midnight API unreachable";
+  const d = (e as { details?: unknown }).details;
+  return d ? `${e.message} (${JSON.stringify(d).slice(0, 160)})` : e.message;
 }
 
 /** Price p of one unit (pays 1 loan token at maturity). Fee to a borrower = 1/p - 1, in basis points. */
@@ -31,12 +50,7 @@ export function priceToFeeBps(priceWad: string): number {
 /** Every open maturity for the stock tokens, nearest first per token. Returns [] on any API failure. */
 export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: LiveMarket[]; error?: string }> {
   try {
-    const res = await MidnightApi.fetchBooks({
-      chainIds: [BASE_ID],
-      collateralTokens: MARKETS.map((m) => m.token as Address),
-      sort: ["maturity"],
-      limit: 200,
-    });
+    const res = await fetchBooksSafe(MARKETS.map((m) => m.token as Address));
     const out: LiveMarket[] = [];
     for (const m of MARKETS) {
       const books = res.data
@@ -63,11 +77,16 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
           weekend: p.dow === 1 && p.h < 12,
           days,
           aprPct: fee != null && !Number.isNaN(fee) && days > 0 ? (fee / 10_000) * (365 / days) * 100 : null,
+          oracle: col.oracle,
+          bids: b.bids.slice(0, 8).map((l) => {
+            const f = priceToFeeBps(l.price);
+            return { feeBps: f, aprPct: days > 0 ? (f / 10_000) * (365 / days) * 100 : 0, usdc: Number(l.assets) / 1e6 };
+          }).filter((l) => !Number.isNaN(l.feeBps)),
         });
       }
     }
     return { markets: out };
   } catch (e) {
-    return { markets: [], error: e instanceof Error ? e.message : "Midnight API unreachable" };
+    return { markets: [], error: describe(e) };
   }
 }

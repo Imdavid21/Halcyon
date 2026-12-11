@@ -1,12 +1,8 @@
-import { Page } from "../../components/motion";
-import { LendForm } from "../../components/lend-form";
-export const metadata = { title: "Lend | Halcyon" };
-export default function Lend() {
-  return (
-    <Page>
-      <h1 className="page-title">Lend USDC</h1>
-      <p className="lede">Name the weekend fee you want. Borrowers pick the lowest offers first.</p>
-      <LendForm />
-    </Page>
-  );
+import { redirect } from "next/navigation";
+import { MARKETS } from "../../lib/markets";
+
+export default async function Go({ searchParams }: { searchParams: Promise<{ stock?: string; term?: string }> }) {
+  const q = await searchParams;
+  const symbol = MARKETS.some((m) => m.symbol === q.stock) ? q.stock : MARKETS[0].symbol;
+  redirect(`/markets/${symbol}?side=lend${q.term ? `&term=${Number(q.term) || ""}` : ""}`);
 }

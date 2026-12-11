@@ -25,11 +25,11 @@ export function useMarkets(): MarketsState {
   return s;
 }
 
-/** Pick a market for a stock: the given maturity, else the nearest weekend market, else the nearest one. */
+/** Pick a market for a stock: the given maturity, else a weekend market, else the nearest date with offers. */
 export function pickMarket(markets: LiveMarket[], symbol: string, maturity?: number): LiveMarket | undefined {
   const mine = markets.filter((m) => m.symbol === symbol);
   if (maturity) { const hit = mine.find((m) => m.maturity === maturity); if (hit) return hit; }
-  return mine.find((m) => m.weekend) ?? mine[0];
+  return mine.find((m) => m.weekend) ?? mine.find((m) => m.bids.length > 0) ?? mine[0];
 }
 
 export const termLabel = (m: LiveMarket) =>
