@@ -62,7 +62,7 @@ export function MarketView({ symbol }: { symbol: string }) {
   const [term, setTerm] = useState<number | undefined>(params.get("term") ? Number(params.get("term")) : undefined);
   const [side, setSide] = useState<Side>(params.get("side") === "borrow" ? "borrow" : "lend");
   const [info, setInfo] = useState<"overview" | "parameters">("overview");
-  const [mid, setMid] = useState<"offers" | "curve">("offers");
+  useEffect(() => { window.scrollTo(0, 0); }, [symbol]);
   const terms = markets.filter((m) => m.symbol === symbol);
   const live = pickMarket(markets, symbol, term);
   const px = prices[symbol];
@@ -118,10 +118,10 @@ export function MarketView({ symbol }: { symbol: string }) {
           )}
         </section>
 
-        <section className="card mbook">
-          <Tabs id="mid" tabs={[["offers", "Lender offers"], ["curve", "Rate curve"]] as const} value={mid} onChange={setMid} />
-          {mid === "offers" ? (
-            rows.length > 0 ? (
+        <div className="mmid">
+          <section className="card mbook">
+            <h2>Lender offers</h2>
+            {rows.length > 0 ? (
               <div className="book">
                 <div className="book-h"><span>Rate</span><span>Price</span><span>USDC</span><span>Total</span></div>
                 {rows.map((b, i) => (
@@ -132,9 +132,13 @@ export function MarketView({ symbol }: { symbol: string }) {
                 ))}
                 <p className="muted small" style={{ margin: "10px 0 0" }}>Price is what one USDC due at the repay date costs today. Borrowers are filled from the top.</p>
               </div>
-            ) : <p className="muted small" style={{ margin: 0 }}>{loading ? "Loading offers" : "No offers on this date yet. The first lender sets the rate."}</p>
-          ) : <YieldCurve terms={terms} selected={live?.marketId} onPick={(m) => pick(m.maturity)} />}
-        </section>
+            ) : <p className="muted small" style={{ margin: 0 }}>{loading ? "Loading offers" : "No offers on this date yet. The first lender sets the rate."}</p>}
+          </section>
+          <section className="card mbook">
+            <h2>Rate by repay date</h2>
+            <YieldCurve terms={terms} selected={live?.marketId} onPick={(m) => pick(m.maturity)} />
+          </section>
+        </div>
       </div>
 
       <MyPosition marketId={live?.marketId} symbol={symbol} />
