@@ -1,48 +1,36 @@
-import Status from "./status";
-import Live from "./live";
-import { MARKETS, short } from "../lib/markets";
-import { breakevenDrop } from "../lib/ltv";
+import Link from "next/link";
+import { Week } from "../components/week";
+import { Page, Stagger, Item } from "../components/motion";
+import { HomeMarkets } from "../components/home-markets";
 
-export default function Page() {
+export default function Home() {
   return (
-    <>
-      <nav className="nav">
-        <div className="brand"><span className="mark" />Halcyon</div>
-        <a className="pill ghost" href="#markets">Markets</a>
-      </nav>
-      <header className="hero">
-        <h1>Weekend loans for <span>tokenized stocks</span></h1>
-        <p>Borrow USDC against Coinbase stock tokens on Base for a fixed fee. Nothing is sold until Monday's regular session opens.</p>
+    <Page>
+      <section style={{ paddingTop: 36 }}>
+        <h1>Borrow against your stocks over the weekend</h1>
+        <p className="lede">Lock Coinbase stock tokens on Base and take USDC at a fixed fee. Nothing gets sold while US markets are dark. You repay on Monday morning.</p>
         <div className="row">
-          <a className="pill" href="#markets">See markets</a>
-          <a className="pill ghost" href="#how">How it works</a>
+          <Link className="btn" href="/borrow">Borrow USDC</Link>
+          <Link className="btn quiet" href="/lend">Lend USDC</Link>
         </div>
-      </header>
-      <Status />
-      <h2 id="live">Live Midnight markets</h2>
-      <Live />
-      <h2 id="markets">Risk limits</h2>
-      <div className="cards">
-        {MARKETS.map((m) => (
-          <div className="card" key={m.symbol}>
-            <div className="sym">{m.symbol}</div>
-            <div className="nm">{m.name}</div>
-            <div className="kv"><span>Max LTV</span><span>{(m.maxLtv * 100).toFixed(0)}%</span></div>
-            <div className="kv"><span>Drop a lender absorbs</span><span>{(breakevenDrop(m.maxLtv, 0.03) * 100).toFixed(1)}%</span></div>
-            <div className="kv"><span>Token</span><span className="mono">{short(m.token)}</span></div>
-            <div className="kv"><span>Market</span><span>{m.marketId ? short(m.marketId) : "not live yet"}</span></div>
-          </div>
-        ))}
-      </div>
-      <h2 id="how">How it works</h2>
-      <ol className="steps">
-        <li>Lenders post a fixed weekend fee per stock before the Friday 8pm ET feed stop.</li>
-        <li>A borrower locks stock tokens, takes the best offer and receives USDC.</li>
-        <li>Repay by Monday 9:35am ET. Unpaid loans are liquidated only after the regular session has opened and the feed has two fresh updates.</li>
-      </ol>
-      <h2>Risks</h2>
-      <p className="note">A weekend drop larger than the buffer above causes loss to lenders. Trading halts, splits or a stale feed can delay settlement by up to 24 hours. Available only outside the United States. Unaudited software, built for the Base Stocks Maxxing hackathon.</p>
-      <footer>Halcyon. Built on Morpho Midnight on Base.</footer>
-    </>
+        <Week />
+      </section>
+
+      <section className="section">
+        <h2>Open markets</h2>
+        <HomeMarkets />
+      </section>
+
+      <section className="section">
+        <h2>How a weekend loan works</h2>
+        <Stagger>
+          <ol className="steps">
+            <Item><li><div><h3>Lenders post a fee</h3><span className="muted">Before the Friday 8:00 PM ET price feed stop, lenders offer USDC at a fixed fee for one weekend.</span></div></li></Item>
+            <Item><li><div><h3>Borrowers lock stock tokens</h3><span className="muted">Pick a stock, deposit it, and take the best offer. The fee is known before you sign.</span></div></li></Item>
+            <Item><li><div><h3>Repay on Monday</h3><span className="muted">The loan matures Monday at 9:35 AM ET. Unpaid loans are only liquidated after the regular session opens and the feed has two fresh updates.</span></div></li></Item>
+          </ol>
+        </Stagger>
+      </section>
+    </Page>
   );
 }

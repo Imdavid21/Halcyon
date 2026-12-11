@@ -2,3 +2,5 @@ node_modules
 .next
 keeper/config.json
 .env*
+tsconfig.tsbuildinfo
+.env*.local

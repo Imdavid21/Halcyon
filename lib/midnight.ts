@@ -10,6 +10,7 @@ export interface LiveMarket {
   marketId: string;
   maturity: number;
   lltv: number;
+  collateralIndex: number;
   bestBidFeeBps: number | null; // what a borrower pays, from the best lender bid
   bestAskFeeBps: number | null;
   bidDepthUsdc: number;
@@ -46,6 +47,7 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
         symbol: m.symbol,
         marketId: b.marketId,
         maturity: b.maturity,
+        collateralIndex: b.collaterals.findIndex((c) => c.token.toLowerCase() === m.token.toLowerCase()),
         lltv: Number((BigInt(col.lltv) * 10000n) / WAD) / 10000,
         bestBidFeeBps: bid ? priceToFeeBps(bid.price) : null,
         bestAskFeeBps: ask ? priceToFeeBps(ask.price) : null,

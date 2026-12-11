@@ -76,3 +76,18 @@ export function nextMondayMaturity(now: Date): Date {
 export function nextMondayMaturityUnix(now: Date): number {
   return Math.floor(nextMondayMaturity(now).getTime() / 1000);
 }
+
+/** Start of the most recent normal weekend freeze (Friday 20:00 ET) at or before `now`. */
+export function lastFridayClose(now: Date): Date {
+  const p = etParts(now);
+  const daysBack = (p.dow - 5 + 7) % 7;
+  let cand = new Date(etToUtc(p.y, p.mo, p.d, 20, 0).getTime() - daysBack * 86400_000);
+  const cp = etParts(cand);
+  if (cp.h !== 20) cand = etToUtc(cp.y, cp.mo, cp.d, 20, 0);
+  if (cand.getTime() > now.getTime()) {
+    cand = new Date(cand.getTime() - 7 * 86400_000);
+    const c2 = etParts(cand);
+    if (c2.h !== 20) cand = etToUtc(c2.y, c2.mo, c2.d, 20, 0);
+  }
+  return cand;
+}
