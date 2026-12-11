@@ -21,6 +21,7 @@ export interface LiveMarket {
   aprPct: number | null; // best bid fee annualized
   oracle: string; // Morpho oracle for this collateral
   bids: OfferLevel[]; // lender offers, cheapest for a borrower first
+  collaterals: number; // how many collateral tokens this market accepts
 }
 export interface OfferLevel { feeBps: number; aprPct: number; usdc: number }
 
@@ -69,7 +70,7 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
     const out: LiveMarket[] = [];
     const seen = new Set<string>();
     const USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
-    res.data = res.data.filter((b) => b.loanToken.toLowerCase() === USDC && b.collaterals.length === 1);
+    res.data = res.data.filter((b) => b.loanToken.toLowerCase() === USDC);
     const wanted = res.data.filter((b) => b.maturity > now && !seen.has(b.marketId) && seen.add(b.marketId));
     const depth = new Map(await Promise.all(wanted.map(async (b) => [b.marketId, await deepBids(b.marketId, b.bids)] as const)));
     for (const m of MARKETS) {
@@ -99,6 +100,7 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
           days,
           aprPct: fee != null && !Number.isNaN(fee) && days > 0 ? (fee / 10_000) * (365 / days) * 100 : null,
           oracle: col.oracle,
+          collaterals: b.collaterals.length,
           bids: bids.slice(0, 30).map((l) => {
             const f = priceToFeeBps(l.price);
             return { feeBps: f, aprPct: days > 0 ? (f / 10_000) * (365 / days) * 100 : 0, usdc: Number(l.assets) / 1e6 };
