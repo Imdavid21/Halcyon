@@ -1,0 +1,16 @@
+{
+  "rpc": "https://mainnet.base.org",
+  "midnight": "0x2F7a3AA739ba5792Ce1b4eA046117f2C0095BCA6",
+  "sequencerFeed": null,
+  "markets": [
+    {
+      "name": "NVDAc weekend",
+      "feed": "0xFILL_FROM_BASE_STOCKS_PAGE",
+      "marketTuple": "COPY_THE_MARKET_STRUCT_FROM_AN_EXISTING_MARKET",
+      "maturity": 1797258900,
+      "lastGoodPrice": 0,
+      "collateralIndex": 0,
+      "borrowers": []
+    }
+  ]
+}

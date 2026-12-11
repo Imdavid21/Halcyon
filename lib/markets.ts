@@ -1,0 +1,9 @@
+// Token addresses are from base.org/stocks. Feed addresses are from docs.base.org (labelled by ticker, not by "c" token)
+// and must be checked onchain before use. Market ids stay empty until markets exist.
+export interface MarketView { symbol: string; name: string; maxLtv: number; token: string; feed: string; marketId?: string }
+export const MARKETS: MarketView[] = [
+  { symbol: "NVDAc", name: "NVIDIA", maxLtv: 0.7, token: "0xb20000000000000000000078ee7ce2fE4908108C", feed: "0x04689a41629776563E6822F76f2e57D148d28513" },
+  { symbol: "AAPLc", name: "Apple", maxLtv: 0.7, token: "0xb200000000000000000000C2e324d24d7eEcd1fb", feed: "0x787f13dEa48Db0897CbCDD985de77809D837F988" },
+  { symbol: "GOOGLc", name: "Alphabet", maxLtv: 0.7, token: "0xb2000000000000000000002D0BA3164cc74f58B7", feed: "0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2" },
+];
+export const short = (a: string) => `${a.slice(0, 6)}...${a.slice(-4)}`;

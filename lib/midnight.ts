@@ -1,0 +1,60 @@
+import { MidnightApi } from "@morpho-org/morpho-sdk/midnight-api";
+import type { Address } from "viem";
+import { MARKETS } from "./markets";
+
+export const BASE_ID = 8453;
+const WAD = 10n ** 18n;
+
+export interface LiveMarket {
+  symbol: string;
+  marketId: string;
+  maturity: number;
+  lltv: number;
+  bestBidFeeBps: number | null; // what a borrower pays, from the best lender bid
+  bestAskFeeBps: number | null;
+  bidDepthUsdc: number;
+  bidTick: number | null;
+}
+
+/** Price p of one unit (pays 1 loan token at maturity). Fee to a borrower = 1/p - 1, in basis points. */
+export function priceToFeeBps(priceWad: string): number {
+  const p = Number((BigInt(priceWad) * 1_000_000n) / WAD) / 1_000_000;
+  if (p <= 0 || p > 1) return NaN;
+  return (1 / p - 1) * 10_000;
+}
+
+/** Books for the three stock tokens, nearest future maturity per token. Returns [] on any API failure. */
+export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: LiveMarket[]; error?: string }> {
+  try {
+    const res = await MidnightApi.fetchBooks({
+      chainIds: [BASE_ID],
+      collateralTokens: MARKETS.map((m) => m.token as Address),
+      sort: ["maturity"],
+      limit: 200,
+    });
+    const out: LiveMarket[] = [];
+    for (const m of MARKETS) {
+      const books = res.data
+        .filter((b) => b.maturity > now && b.collaterals.some((c) => c.token.toLowerCase() === m.token.toLowerCase()))
+        .sort((a, b) => a.maturity - b.maturity);
+      const b = books[0];
+      if (!b) continue;
+      const col = b.collaterals.find((c) => c.token.toLowerCase() === m.token.toLowerCase())!;
+      const bid = b.bids[0];
+      const ask = b.asks[0];
+      out.push({
+        symbol: m.symbol,
+        marketId: b.marketId,
+        maturity: b.maturity,
+        lltv: Number((BigInt(col.lltv) * 10000n) / WAD) / 10000,
+        bestBidFeeBps: bid ? priceToFeeBps(bid.price) : null,
+        bestAskFeeBps: ask ? priceToFeeBps(ask.price) : null,
+        bidDepthUsdc: b.bids.reduce((s, l) => s + Number(l.assets) / 1e6, 0),
+        bidTick: bid ? bid.tick : null,
+      });
+    }
+    return { markets: out };
+  } catch (e) {
+    return { markets: [], error: e instanceof Error ? e.message : "Midnight API unreachable" };
+  }
+}
