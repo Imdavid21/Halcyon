@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useMarkets } from "./markets-data";
 import { goodApr, pct } from "./format";
 
-const Aurora = dynamic(() => import("./bg/Aurora"), { ssr: false }) as React.ComponentType<Record<string, unknown>>;
+const Aurora = dynamic(() => import("./bg/Aurora"), { ssr: false }) as unknown as React.ComponentType<Record<string, unknown>>;
 const spring = { type: "spring" as const, stiffness: 260, damping: 28 };
 const rise = { hidden: { opacity: 0, y: 14 }, show: (i = 0) => ({ opacity: 1, y: 0, transition: { ...spring, delay: i * 0.06 } }) };
 
