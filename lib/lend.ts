@@ -9,8 +9,8 @@ export interface LendArgs {
   account: Address;
   marketId: Hex;
   usdcAssets: bigint; // USDC base units
-  feeBps: number; // fixed weekend fee the lender wants
-  expiry: number; // unix seconds, usually the Friday feed stop
+  feeBps: number; // fixed fee the lender wants for the term, in basis points
+  expiry: number; // unix seconds, when the offer stops being takeable
   onStep?: (msg: string) => void;
 }
 

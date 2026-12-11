@@ -1,6 +1,12 @@
 {
   "name": "halcyon",
   "version": "0.1.0",
+  "description": "Fixed rate USDC loans against Coinbase stock tokens on Base, settled on Morpho.",
+  "homepage": "https://v0-arbitrage-bot-architecture.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Imdavid21/somethingtodo.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
