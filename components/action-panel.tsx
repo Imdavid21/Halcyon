@@ -12,7 +12,7 @@ import { TxStatus, useTx } from "./tx";
 import { Tap } from "./motion";
 import { Meter } from "./ascii";
 import { Tok } from "./fx";
-import { dateLong, daysLeft, fillFee, goodApr, pct, usd } from "./format";
+import { dateLong, daysLeft, fillFee, goodApr, pct, usd, usdFine } from "./format";
 
 export type Side = "borrow" | "lend";
 const clean = (v: string) => v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1");
@@ -108,7 +108,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             <>
               <div className="kv"><span>You offer</span><b>{usd(amt)}</b></div>
               <div className="kv"><span>At</span><b>{pct(rateNum)} a year</b></div>
-              <div className="kv"><span>You earn if fully taken</span><b>{usd(earn)}</b></div>
+              <div className="kv"><span>You earn if fully taken</span><b>{usdFine(earn)}</b></div>
               <div className="kv"><span>Paid back</span><b>{live ? dateLong(live.maturity) : ""}</b></div>
               <p className="muted small">This is a limit order. It fills only when a borrower takes it, and unfilled USDC stays in your wallet.</p>
             </>
@@ -142,7 +142,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
 
           <div className="kvs">
             <div className="kv"><span>Fixed rate</span><b>{fill ? `${pct(fill.aprPct)} a year` : best != null ? `from ${pct(best)} a year` : "No offers"}</b></div>
-            <div className="kv"><span>Interest for the whole term</span><b>{interest != null ? usd(interest) : "$0.00"}</b></div>
+            <div className="kv"><span>Interest for the whole term</span><b>{interest != null ? usdFine(interest) : "$0.00"}</b></div>
             <div className="kv"><span>You repay</span><b>{interest != null ? usd(borrowNum + interest) : "$0.00"}{live ? ` by ${dateLong(live.maturity)}` : ""}</b></div>
             <div className="kv"><span>Loan to value</span><b>{pct(ltv * 100, 1)} of {pct(lltv * 100, 1)} limit</b></div>
           </div>
@@ -170,7 +170,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             <span className="box-bot"><span>{best != null ? `Cheapest offer now is ${pct(best)}. Ask less to be taken first.` : "No offers yet. Yours sets the rate."}</span></span>
           </label>
           <div className="kvs">
-            <div className="kv"><span>You earn if fully taken</span><b>{usd(earn)}</b></div>
+            <div className="kv"><span>You earn if fully taken</span><b>{usdFine(earn)}</b></div>
             <div className="kv"><span>Paid back</span><b>{live ? dateLong(live.maturity) : "Pick a date"}</b></div>
             <div className="kv"><span>Offer stays open</span><b>Up to 7 days</b></div>
             <div className="kv"><span>Backed by</span><b>{symbol} worth at least {pct(100 / lltv, 0)} of the loan</b></div>

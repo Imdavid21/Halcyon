@@ -18,3 +18,6 @@ export function fillFee(m: LiveMarket | undefined, amount: number): { feeBps: nu
   }
   return null;
 }
+
+/** Dollar amounts that may be tiny, such as interest on a few dollars for a few days. */
+export const usdFine = (n: number) => (n > 0 && n < 0.01 ? "under $0.01" : usd(n));
