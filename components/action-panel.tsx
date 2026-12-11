@@ -64,7 +64,8 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
   const amt = Number(amount) || 0, rateNum = Number(rate) || 0;
   const feeBps = (rateNum / 100) * (days / 365) * 10_000;
   const earn = (amt * feeBps) / 10_000;
-  const lendProblem = !live ? "This stock has no market for that date yet." : usdc && amt > usdc.value ? `You hold ${usd(usdc.value)}.` : null;
+  const MIN_OFFER = 10; // Morpho rejects smaller offers
+  const lendProblem = !live ? "This stock has no market for that date yet." : amt > 0 && amt < MIN_OFFER ? `Offers must be at least ${usd(MIN_OFFER)}.` : usdc && amt > usdc.value ? `You hold ${usd(usdc.value)}.` : null;
 
   const ready = side === "borrow" ? !!live && !borrowProblem && collNum > 0 && borrowNum > 0 && !!bal : !!live && !lendProblem && amt > 0 && rateNum > 0;
   const working = tx.state.phase === "working";
@@ -160,7 +161,7 @@ export function ActionPanel({ symbol, live, price, side, onSide }: { symbol: str
             <span className="box-top"><span>You lend</span><span className="tok"><Tok symbol="USDC" />USDC</span></span>
             <input inputMode="decimal" placeholder="0" value={amount} onChange={(e) => setAmount(clean(e.target.value))} aria-label="USDC to lend" />
             <span className="box-bot">
-              <span>{usdc ? `${usd(usdc.value)} in wallet` : ""}</span>
+              <span>{usdc ? `${usd(usdc.value)} in wallet` : "$10.00 minimum"}</span>
               {usdc && usdc.value > 0 ? <span className="quick"><button type="button" onClick={() => setAmount(String(Math.floor(usdc.value * 100) / 100))}>Max</button></span> : null}
             </span>
           </label>
