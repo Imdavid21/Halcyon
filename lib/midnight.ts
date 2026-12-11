@@ -24,15 +24,30 @@ export interface LiveMarket {
 }
 export interface OfferLevel { feeBps: number; aprPct: number; usdc: number }
 
-/** The books call, retried with smaller pages because the API rejects limits it does not like. */
+/** Every book for these tokens. Follows the cursor, and steps the page size down because the API rejects sizes it does not like. */
 async function fetchBooksSafe(tokens: Address[]) {
   let last: unknown;
-  for (const limit of [100, 50, undefined]) {
+  for (const limit of [50, 20, undefined]) {
     try {
-      return await MidnightApi.fetchBooks({ chainIds: [BASE_ID], collateralTokens: tokens, ...(limit ? { limit } : {}) });
+      const all = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < 12; page++) {
+        const res = await MidnightApi.fetchBooks({ chainIds: [BASE_ID], collateralTokens: tokens, ...(limit ? { limit } : {}), ...(cursor ? { cursor } : {}) });
+        all.push(...res.data);
+        cursor = res.cursor ?? undefined;
+        if (!cursor || res.data.length === 0) break;
+      }
+      return { data: all };
     } catch (e) { last = e; }
   }
   throw last;
+}
+/** The list call returns only a few price levels per book, so read each book again with more depth. */
+async function deepBids(marketId: string, fallback: readonly { price: string; assets: string; tick: number }[]) {
+  try {
+    const one = await MidnightApi.fetchBook({ marketId: marketId as `0x${string}`, depth: 30 });
+    return one.data.bids;
+  } catch { return fallback; }
 }
 function describe(e: unknown): string {
   if (!(e instanceof Error)) return "Midnight API unreachable";
@@ -52,14 +67,18 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
   try {
     const res = await fetchBooksSafe(MARKETS.map((m) => m.token as Address));
     const out: LiveMarket[] = [];
+    const seen = new Set<string>();
+    const wanted = res.data.filter((b) => b.maturity > now && !seen.has(b.marketId) && seen.add(b.marketId));
+    const depth = new Map(await Promise.all(wanted.map(async (b) => [b.marketId, await deepBids(b.marketId, b.bids)] as const)));
     for (const m of MARKETS) {
       const books = res.data
-        .filter((b) => b.maturity > now && b.collaterals.some((c) => c.token.toLowerCase() === m.token.toLowerCase()))
+        .filter((b, i, arr) => b.maturity > now && arr.findIndex((x) => x.marketId === b.marketId) === i && b.collaterals.some((c) => c.token.toLowerCase() === m.token.toLowerCase()))
         .sort((a, b) => a.maturity - b.maturity);
       for (const b of books) {
         const idx = b.collaterals.findIndex((c) => c.token.toLowerCase() === m.token.toLowerCase());
         const col = b.collaterals[idx];
-        const bid = b.bids[0];
+        const bids = depth.get(b.marketId) ?? b.bids;
+        const bid = bids[0];
         const ask = b.asks[0];
         const days = (b.maturity - now) / 86400;
         const p = etParts(new Date(b.maturity * 1000));
@@ -72,13 +91,13 @@ export async function loadMarkets(now = Date.now() / 1000): Promise<{ markets: L
           lltv: Number((BigInt(col.lltv) * 10000n) / WAD) / 10000,
           bestBidFeeBps: fee,
           bestAskFeeBps: ask ? priceToFeeBps(ask.price) : null,
-          bidDepthUsdc: b.bids.reduce((s2, l) => s2 + Number(l.assets) / 1e6, 0),
+          bidDepthUsdc: bids.reduce((s2, l) => s2 + Number(l.assets) / 1e6, 0),
           bidTick: bid ? bid.tick : null,
           weekend: p.dow === 1 && p.h < 12,
           days,
           aprPct: fee != null && !Number.isNaN(fee) && days > 0 ? (fee / 10_000) * (365 / days) * 100 : null,
           oracle: col.oracle,
-          bids: b.bids.slice(0, 8).map((l) => {
+          bids: bids.slice(0, 30).map((l) => {
             const f = priceToFeeBps(l.price);
             return { feeBps: f, aprPct: days > 0 ? (f / 10_000) * (365 / days) * 100 : 0, usdc: Number(l.assets) / 1e6 };
           }).filter((l) => !Number.isNaN(l.feeBps)),

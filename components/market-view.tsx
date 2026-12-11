@@ -23,7 +23,7 @@ export function MarketView({ symbol }: { symbol: string }) {
   const live = pickMarket(markets, symbol, term);
   const px = prices[symbol];
   const apr = goodApr(live);
-  const maxLevel = live ? Math.max(1, ...live.bids.map((b) => b.usdc)) : 1;
+  const maxLevel = live ? Math.max(1, ...live.bids.slice(0, 8).map((b) => b.usdc)) : 1;
   const pick = (maturity: number) => { setTerm(maturity); router.replace(`/markets/${symbol}?term=${maturity}&side=${side}`, { scroll: false }); };
 
   return (
@@ -72,7 +72,7 @@ export function MarketView({ symbol }: { symbol: string }) {
             {live && live.bids.length > 0 ? (
               <div className="book">
                 <div className="book-h"><span>Rate</span><span>Interest for the term</span><span>USDC</span></div>
-                {live.bids.map((b, i) => (
+                {live.bids.slice(0, 8).map((b, i) => (
                   <div className="book-r" key={i}>
                     <i style={{ width: `${(b.usdc / maxLevel) * 100}%` }} />
                     <span className="num">{pct(b.aprPct)}</span><span className="num">{pct(b.feeBps / 100, 3)}</span><span className="num">{usd(b.usdc)}</span>
