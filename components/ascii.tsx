@@ -1,17 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-export const BANNER = String.raw`    __  _____    __    ________  ______  _   __
-   / / / /   |  / /   / ____/\ \/ / __ \/ | / /
-  / /_/ / /| | / /   / /      \  / / / /  |/ /
- / __  / ___ |/ /___/ /___    / / /_/ / /|  /
-/_/ /_/_/  |_/_____/\____/   /_/\____/_/ |_/`;
-
-/** The wordmark as ASCII art. Decorative: the real name is next to it for screen readers. */
-export function Banner({ className = "" }: { className?: string }) {
-  return <pre className={`banner ${className}`} aria-hidden="true">{BANNER}</pre>;
-}
-
 const RAMP = " .:-=+*#%@";
 /** A slow field of characters, drawn from layered sine waves. Stands in for a hero image. */
 export function AsciiField() {

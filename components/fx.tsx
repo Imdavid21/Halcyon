@@ -24,13 +24,16 @@ import { useState } from "react";
 const failed = (set: (b: boolean) => void) => (el: HTMLImageElement | null) => { if (el && el.complete && el.naturalWidth === 0) set(true); };
 
 const cdn = (symbol: string) => `https://cdn.morpho.org/assets/logos/${symbol.toLowerCase()}.svg`;
-/** The token's logo from the Morpho asset list. Falls back to an ASCII tile when none loads. */
+/** An asset thumbnail: our own tile, with the token's logo from the Morpho asset list on top when it loads. */
 export function Mono({ symbol, big = false }: { symbol: string; big?: boolean }) {
   const [bad, setBad] = useState(false);
-  const size = big ? 44 : 36;
-  if (bad) return <span className={big ? "mono big" : "mono"} aria-hidden="true">[{symbol[0]}]</span>;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img className={big ? "tokimg big" : "tokimg"} src={cdn(symbol)} width={size} height={size} alt="" ref={failed(setBad)} onError={() => setBad(true)} />;
+  const size = big ? 48 : 40;
+  return (
+    <span className={big ? "thumb big" : "thumb"} style={{ backgroundImage: `url(/thumbs/${symbol}-icon.svg)` }} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {!bad && <img src={cdn(symbol)} width={size} height={size} alt="" ref={failed(setBad)} onError={() => setBad(true)} />}
+    </span>
+  );
 }
 /** Small token logo for inline labels such as USDC. */
 export function Tok({ symbol, size = 18 }: { symbol: string; size?: number }) {

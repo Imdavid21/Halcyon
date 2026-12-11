@@ -3,7 +3,6 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import Link from "next/link";
 import { Mark } from "../components/fx";
-import { Banner } from "../components/ascii";
 import { WalletProvider } from "../lib/wallet";
 import { Nav } from "../components/nav";
 import { Fx } from "../components/fx";
@@ -28,7 +27,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Fx />
             <Nav />
             {children}
-            <Banner className="foot-banner" />
             <footer>
               <span className="brand"><Mark size={20} />Halcyon</span>
               <span className="flinks"><Link href="/">Markets</Link><Link href="/positions">Portfolio</Link><Link href="/about">Guide</Link><Link href="/risk">Risk</Link></span>
