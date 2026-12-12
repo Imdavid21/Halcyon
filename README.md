@@ -117,6 +117,8 @@ Halcyon has no contracts of its own. These are the addresses the app talks to, a
 | AAPLc price feed | `0x787f13dEa48Db0897CbCDD985de77809D837F988` |
 | GOOGLc price feed | `0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2` |
 
+Every transaction the app sends carries the Base Builder Code `bc_if6h9e8v` as an ERC-8021 data suffix, set once on the wallet client in `lib/wallet.tsx` from `lib/builder.ts`. It adds a few bytes of calldata and changes nothing about the call.
+
 Token addresses come from base.org/stocks and the Morpho market pages. Feed addresses come from docs.base.org. They live in `lib/markets.ts`. Market ids are not hard coded. They are discovered from the Morpho API on every load.
 
 ## Run it locally
@@ -174,6 +176,7 @@ lib/
   chain.ts                 Base RPC reads: feeds, oracles, balances
   markets.ts               The four stocks, their tokens and feeds
   wallet.tsx               Privy sign in and wallet client
+  builder.ts               Base Builder Code and its data suffix
   schedule.ts              US market calendar for the stock feeds
   ltv.ts, guard.ts         Weekend loan research, not used by the live flows yet
 keeper/                    Experimental weekend settlement planner, not deployed
@@ -185,12 +188,12 @@ docs/                      Architecture and status
 ## Tests and checks
 
 ```bash
-npm test                # 19 unit tests
+npm test                # 21 unit tests
 npx tsc --noEmit        # type check
 npm run build           # production build
 ```
 
-The unit tests cover the loan to value maths, the US market calendar including daylight saving and the Christmas closure, the settlement guard, and the lend offer tick. The tick test exists because of a real bug found during live testing, described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#lessons-from-the-morpho-integration).
+The unit tests cover the loan to value maths, the US market calendar including daylight saving and the Christmas closure, the settlement guard, the lend offer tick, and the Builder Code suffix on sent transactions. The tick test exists because of a real bug found during live testing, described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#lessons-from-the-morpho-integration).
 
 Before the final deploy I also ran a browser suite with Playwright against the production build, with market data and chain reads mocked. It passed 236 of 236 checks across four screen widths. Those scripts were run from a scratch directory and are not in this repository. What they covered is listed in [docs/STATUS.md](docs/STATUS.md#what-was-checked).
 

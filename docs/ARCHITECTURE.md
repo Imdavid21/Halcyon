@@ -94,6 +94,10 @@ Quote the lender's units against the bid side, then `takeWithdraw` with a minimu
 
 After maturity, `redeem` turns credit units back into USDC.
 
+### Builder Code
+
+`lib/builder.ts` builds an ERC-8021 data suffix for the Base Builder Code `bc_if6h9e8v` with `Attribution.toDataSuffix` from `ox/erc8021`. `lib/wallet.tsx` passes it as `dataSuffix` when it creates the viem wallet client, so approvals and every Morpho call are attributed without touching the transaction paths. A unit test sends a transaction through a mock wallet and checks the calldata ends with the suffix. It has not yet been confirmed on a mined transaction, since none has been sent.
+
 ## Borrow limits and the review step
 
 `components/action-panel.tsx` owns the forms.

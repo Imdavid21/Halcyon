@@ -95,3 +95,34 @@ describe("lend offer tick", () => {
     }
   });
 });
+
+import { createWalletClient, custom, publicActions } from "viem";
+import { base } from "viem/chains";
+import { BUILDER_CODE, DATA_SUFFIX } from "../lib/builder";
+
+describe("builder code", () => {
+  it("suffix ends with the 8021 marker and carries the code", () => {
+    expect(DATA_SUFFIX.endsWith("8021".repeat(8))).toBe(true);
+    const hex = Buffer.from(BUILDER_CODE, "ascii").toString("hex");
+    expect(DATA_SUFFIX).toBe(`0x${hex}0b00${"8021".repeat(8)}`);
+  });
+  it("is appended to transactions sent the way the app sends them", async () => {
+    const sent: { data?: string }[] = [];
+    const transport = custom({
+      request: async ({ method, params }: { method: string; params?: unknown[] }) => {
+        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_sendTransaction") { sent.push((params as { data?: string }[])[0]); return `0x${"11".repeat(32)}`; }
+        if (method === "eth_estimateGas") return "0x5208";
+        if (method === "eth_getTransactionCount") return "0x0";
+        if (method === "eth_getBlockByNumber") return { baseFeePerGas: "0x1", number: "0x1", timestamp: "0x1" };
+        if (method === "eth_maxPriorityFeePerGas" || method === "eth_gasPrice") return "0x1";
+        throw new Error(`unexpected ${method}`);
+      },
+    });
+    const account = "0x8c37000000000000000000000000000000000001" as const;
+    const client = createWalletClient({ account, chain: base, transport, dataSuffix: DATA_SUFFIX }).extend(publicActions);
+    await client.sendTransaction({ to: account, data: "0xdeadbeef", account, chain: base });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].data).toBe(`0xdeadbeef${DATA_SUFFIX.slice(2)}`);
+  });
+});

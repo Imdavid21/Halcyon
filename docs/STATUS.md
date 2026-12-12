@@ -22,7 +22,7 @@ Written December 12, 2026. What is proven, what is not, and how the build got he
 
 ### Unit tests
 
-`npm test` runs 19 tests in `tests/lib.test.ts`.
+`npm test` runs 21 tests in `tests/lib.test.ts`.
 
 | Group | What it pins |
 | --- | --- |
@@ -30,6 +30,7 @@ Written December 12, 2026. What is proven, what is not, and how the build got he
 | Schedule | Saturday frozen, the Friday 20:00 and Sunday 20:00 Eastern boundaries, Monday 09:30 open, the Christmas 2026 closure, next Monday maturity, and 09:35 Eastern holding across the March 2027 clock change |
 | Guard | Waits before maturity and on a Sunday price, settles with two fresh updates in range, extends after an hour of stale data, extends then halts on an out of bounds move, waits when the sequencer is down |
 | Lend tick | The tick is an index in range, aligned to spacing, and never pays the lender less than asked |
+| Builder code | The suffix encodes `bc_if6h9e8v` with the 8021 marker, and a transaction sent through the wallet client ends with it |
 
 ### Type check and build
 

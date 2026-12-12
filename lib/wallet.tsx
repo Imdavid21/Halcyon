@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { PrivyProvider, usePrivy, useWallets } from "@privy-io/react-auth";
 import { createWalletClient, custom, type Address, type WalletClient } from "viem";
 import { base } from "viem/chains";
+import { DATA_SUFFIX } from "./builder";
 
 export interface WalletCtx {
   configured: boolean;
@@ -33,7 +34,8 @@ function PrivyBridge({ children }: { children: ReactNode }) {
       if (!wallet) throw new Error("Sign in first.");
       await wallet.switchChain(base.id);
       const provider = await wallet.getEthereumProvider();
-      return createWalletClient({ account: wallet.address as Address, chain: base, transport: custom(provider) });
+      // dataSuffix tags every transaction sent through this client with the Base Builder Code.
+      return createWalletClient({ account: wallet.address as Address, chain: base, transport: custom(provider), dataSuffix: DATA_SUFFIX });
     },
   }), [ready, authenticated, wallet, login, logout]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
