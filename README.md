@@ -126,8 +126,8 @@ Token addresses come from base.org/stocks and the Morpho market pages. Feed addr
 Requires Node 20.9 or later. Built and tested on Node 22.
 
 ```bash
-git clone https://github.com/Imdavid21/somethingtodo.git
-cd somethingtodo
+git clone https://github.com/Imdavid21/Halcyon.git
+cd Halcyon
 npm install
 cp .env.example .env.local     # then set NEXT_PUBLIC_PRIVY_APP_ID
 npm run dev                    # http://localhost:3000
